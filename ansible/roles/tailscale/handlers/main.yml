@@ -1,0 +1,3 @@
+- name: Apply sysctl config file
+  ansible.builtin.command:
+    cmd: "sysctl -p {{ tailscale_sysctl_conf_file }}"

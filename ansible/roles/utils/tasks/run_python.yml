@@ -6,4 +6,4 @@
 - name: Run script
   ansible.builtin.command:
     cmd: "{{ global.venv_path }}/bin/python {{ script_path }}"
-    register: "{{output_var }}"
+    register: "{{ output_var }}"

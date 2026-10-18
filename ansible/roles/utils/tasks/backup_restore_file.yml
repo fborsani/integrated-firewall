@@ -1,6 +1,6 @@
 # Perform a backup of a file to a specified directory. 
 # The backup file will be stored under <backup_folder>/<source_file>.bak
-# If action is restore then the current file is replaced with the backup and the backup is deleted-
+# If action is restore then the current file is replaced with the backup and the backup is deleted
 # Inputs:
 # - source_file: path to source file
 # - backup_folder: path to backup folder

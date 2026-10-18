@@ -35,7 +35,7 @@
         group: "{{ global.file_group }}"
         mode: "0700"
 
-    - name: Run script
+    - name: Run generation script
       ansible.builtin.include_role:
         name: utils
         tasks_from: run_python.yml
@@ -43,7 +43,7 @@
         script_path: "{{ nftables_blacklist_generation_script }}"
 
   always:
-    - name: Remove script
+    - name: Remove generation script
       ansible.builtin.file:
         path: "{{ nftables_blacklist_generation_script }}"
         state: absent

@@ -7,19 +7,16 @@
     group: "{{ global.file_group }}"
     mode: "{{ global.file_perms }}"
 
-- name: Enable IPv4 forwarding
-  ansible.posix.sysctl:
-    name: net.ipv4.ip_forward
-    value: "1"
-    state: present
-    reload: true
-
-- name: Enable IPv6 forwarding
-  ansible.posix.sysctl:
-    name: net.ipv6.conf.all.forwarding
-    value: "1"
-    state: present
-    reload: true
+- name: Create sysctl forwarding configuration
+  ansible.builtin.copy:
+    dest: "{{ tailscale_sysctl_conf_file }}"
+    owner: "{{ global.file_owner }}"
+    group: "{{ global.file_group }}"
+    mode: "{{ global.file_perms }}"
+    content: |
+      net.ipv4.ip_forward = {{ 1 if tailscale.enabled else 0 }}
+      net.ipv6.conf.all.forwarding = {{ 1 if tailscale.enabled else 0 }}
+  notify: Apply sysctl config file
 
 - name: Build Tailscale arguments
   ansible.builtin.set_fact:
@@ -29,9 +26,20 @@
         + (['--shields-up'] if tailscale.shields_up else [])
         + (['--accept-routes'] if tailscale.host_config.accept_routes else [])
         + (['--ssh'] if tailscale.host_config.ssh_enabled else [])
-        + (['--advertise-tags=' + (tailscale.host_config.advertise_tags | join(','))] if tailscale.host_config.advertise_tags | length > 0 else [])
+        + (['--advertise-tags=' ~ (tailscale.host_config.advertise_tags | join(','))] if tailscale.host_config.advertise_tags | default([]) | length > 0 else [])
         + ['--advertise-exit-node']
       }}
+    configure_internal_resolver: "{{ pihole.enabled and not pihole.forward_localhost_traffic }}"
+
+- name: Configure container resolver
+  ansible.builtin.copy:
+    dest: "{{ tailscale_resolv_conf_file }}"
+    content: |
+      nameserver {{ pihole.resolver_ipv4_address }}
+    owner: "{{ global.file_owner }}"
+    group: "{{ global.file_group }}"
+    mode: '0644'
+  when: configure_internal_resolver
 
 - name: Run Tailscale container
   community.docker.docker_container:
@@ -41,18 +49,22 @@
     restart_policy: unless-stopped
     network_mode: host
     privileged: true
+    pull: true
     capabilities:
       - NET_ADMIN
       - NET_RAW
     devices:
       - "{{ tailscale_tun_interface }}:/dev/net/tun"
-    volumes:
-      - "{{ tailscale_work_dir }}/lib/tailscale:/var/lib/tailscale"
+    volumes: >-
+      {{
+        []
+        + [tailscale_work_dir ~ "/lib/tailscale:/var/lib/tailscale"]
+        + ([tailscale_resolv_conf_file ~ ":/etc/resolv.conf"] if configure_internal_resolver else [])
+      }}
     env:
       TS_STATE_DIR: /var/lib/tailscale
       TS_AUTHKEY: "{{ tailscale.auth_key }}"
       TS_HOSTNAME: "{{ tailscale.host_config.hostname }}"
       TS_ACCEPT_DNS: "false"
       TS_EXTRA_ARGS: "{{ tailscale_extra_args | join(' ') }}"
-    pull: true
 

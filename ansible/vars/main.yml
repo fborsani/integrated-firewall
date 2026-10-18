@@ -20,6 +20,9 @@ tailscale:
 pihole:
   enabled: true
   version: "latest"
+  #If set to true the /etc/resolv.conf file is edited to route all localhost traffic to the pihole container including traffic from tailscale,
+  #if set to false only the tailscale container is configured while localhost continues to use its own resolvers.
+  forward_localhost_traffic: false
   always_reload_lists: true
   dashboard:
     enabled: false
