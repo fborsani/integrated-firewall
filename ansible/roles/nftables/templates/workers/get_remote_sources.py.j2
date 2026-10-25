@@ -82,9 +82,6 @@ def download(url, dest_folder: str) -> tuple:
 
             file.flush()
             os.fsync(file.fileno())
-            
-            if content_length > 0 and downloaded != content_length:
-                raise IOError("Incomplete download")
 
         os.replace(temp_path, output_path)
         return (url, True, None)

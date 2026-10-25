@@ -35,7 +35,7 @@
   ansible.builtin.copy:
     dest: "{{ tailscale_resolv_conf_file }}"
     content: |
-      nameserver {{ pihole.resolver_ipv4_address }}
+      nameserver {{ global.resolver_ip }}
     owner: "{{ global.file_owner }}"
     group: "{{ global.file_group }}"
     mode: '0644'

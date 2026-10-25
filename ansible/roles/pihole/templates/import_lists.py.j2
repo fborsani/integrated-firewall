@@ -15,7 +15,7 @@ WL_LOCAL_SOURCES = {{ whitelist_files | to_json }}
 
 MANAGED_LISTS_COMMENT = "{{ pihole_managed_list_comment }}"
 
-BLACKLIST_SERVER = "http://{{ pihole_list_server_name }}:{{ pihole_list_server_port | string }}"
+BLACKLIST_SERVER = "http://{{ pihole_list_server_ip }}:{{ pihole_list_server_port | string }}"
 BLACKLIST_SERVER_STORAGE_FOLDER = "{{ pihole_rule_files_staging_folder }}"
 GENERATED_SQL_PATH = "{{ pihole_docker_sql_volume }}/{{ pihole_docker_sql_file }}"
 #=========================================

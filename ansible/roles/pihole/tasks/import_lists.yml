@@ -46,6 +46,7 @@
         restart_policy: "no"
         networks:
           - name: "{{ pihole_docker_network_name }}"
+            ipv4_address: "{{ pihole_list_server_ip }}"
         volumes:
           - "{{ pihole_rule_files_staging_folder }}:/srv:ro"
         command:

@@ -44,6 +44,11 @@
 
     - name: "Restore {{ source_file }}"
       block:
+        - name: Make source mutable
+          ansible.builtin.file:
+            path: "{{ source_file }}"
+            attributes: -i
+
         - ansible.builtin.copy:
             src: "{{ backup_path }}"
             dest: "{{ source_file }}"

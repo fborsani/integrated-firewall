@@ -9,29 +9,32 @@ import ipaddress
 LOCAL_LISTS_IPV4 = {{ nftables.local_blacklists.ipv4 | default([]) | to_json }}
 LOCAL_LISTS_IPV6 = {{ nftables.local_blacklists.ipv6 | default([]) | to_json }}
 
-USER_BLOCKED_IPV4 = []
-USER_BLOCKED_IPV6 = []
-
 STAGING_FOLDER_IPV4 = "{{ nftables_staging_folder_ipv4 }}"
 STAGING_FOLDER_IPV6 = "{{ nftables_staging_folder_ipv6 }}"
 
-SET_NAME_IPV4 = "{{}}"
-SET_NAME_IPV6 = "{{}}"
+SET_NAME_IPV4 = "{{ nftables_blacklist_set_ipv4_name }}"
+SET_NAME_IPV6 = "{{ nftables_blacklist_set_ipv6_name }}"
 
-SET_NAME_USER_ENTRIES_IPV4 = "{{}}"
-SET_NAME_USER_ENTRIES_IPV6 = "{{}}"
+OUTPUT_FILE = "{{ nftables_generated_list_file }}"
 
-OUTPUT_FILE = "{{ nftables_work_dir }}/{{ nftables_root_table }}"
+{% raw %}
 
 WORK_MODES = [
-    ("IP4", LOCAL_LISTS_IPV4, STAGING_FOLDER_IPV4, USER_BLOCKED_IPV4, SET_NAME_IPV4, SET_NAME_USER_ENTRIES_IPV4, True),
-    ("IP6", LOCAL_LISTS_IPV6, STAGING_FOLDER_IPV6, USER_BLOCKED_IPV6, SET_NAME_IPV6, SET_NAME_USER_ENTRIES_IPV6, False)
+    ("IP4", LOCAL_LISTS_IPV4, STAGING_FOLDER_IPV4, SET_NAME_IPV4, True),
+    ("IP6", LOCAL_LISTS_IPV6, STAGING_FOLDER_IPV6, SET_NAME_IPV6, False)
 ]
 
 
 class EntryWorker(ABC):
     entry_str = "        {},\n"
-    file_comment = "#       {},\n"
+
+    '''
+    These placeholders are documentation ip addresses as specified in RFC 5737 and RFC 3849
+    We must provide at least one ip address for each set otherwise nft validation fails since
+    elements field cannot be empty.
+    '''
+    placeholder_ipv4_address = "192.0.2.1/32"
+    placeholder_ipv6_address = "2001:db8::1/128"
 
     def __init__(self, ipv4: bool):
         self.ipv4 = ipv4
@@ -40,21 +43,27 @@ class EntryWorker(ABC):
     def write(self, file: TextIO) -> None:
         pass
 
+    def write_placeholder(self, file: TextIO) -> None:
+        entry = self.placeholder_ipv4_address if self.ipv4 else self.placeholder_ipv6_address
+        file.write("        #----Placeholder----\n")
+        file.write(self.entry_str.format(entry))
+        file.write("        #----End Placeholder----\n")
+
     def validate(self, entry: str) -> tuple[bool, str]:
         entry = entry.partition("#")[0].strip()
 
         if not entry:
-            return False, ""
+            return False, "Is a comment"
 
         try:
             network = ipaddress.ip_network(entry, strict=False)
         except ValueError:
-            return False, ""
+            return False, "Not a valid IP"
 
         expected_version = 4 if self.ipv4 else 6
 
         if network.version != expected_version:
-            return False, ""
+            return False, f"Ip version mismatch: expected {expected_version} got {network.version}"
 
         return True, str(network)
 
@@ -62,16 +71,21 @@ class EntryWorker(ABC):
 class FileWorker(EntryWorker):
     def __init__(self, source_paths: list, ipv4: bool):
         super().__init__(ipv4)
+        self.file_comment = "#       ----- {} -----\n"
         self.source_paths = source_paths
 
     def write(self, file: TextIO) -> None:
         for path in self.source_paths:
+            print(f"[*] Parsing file {path}")
             with Path(path).open(encoding="utf-8") as source:
                 file.write(self.file_comment.format(path))
                 for line in source:
                     valid, out = self.validate(line)
                     if valid:
                         file.write(self.entry_str.format(out))
+                    else:
+                        print(f"[-] Skipped value {line}: {out}")
+            print("[+] File parsed")
 
 
 class ListWorker(EntryWorker):
@@ -94,6 +108,7 @@ def write_set(file: TextIO, set_name: str, ipv4: bool, worker: EntryWorker):
     file.write("    flags interval\n")
     file.write("    auto-merge\n")
     file.write("    elements = {\n")
+    worker.write_placeholder(file)
     worker.write(file)
     file.write("    }\n")
     file.write("}\n\n")
@@ -102,25 +117,21 @@ def write_set(file: TextIO, set_name: str, ipv4: bool, worker: EntryWorker):
 def main():
     output = Path(OUTPUT_FILE)
     with output.open("w", encoding="utf-8") as file:
-        file.write("# Generated automatically; do not edit manually.\n\n")
-        file.write("table inet blocklists {\n")
+        file.write("# Generated automatically by Ansible playbook. All manual changes will be lost\n\n")
         for wk in WORK_MODES:
-            tag, local_lists, remote_staging_folder, user_entries, set_name, user_defined_set_name, is_ipv4 = wk
+            tag, local_lists, remote_staging_folder, set_name, is_ipv4 = wk
 
             staging_folder = Path(remote_staging_folder)
             blocklists = list(local_lists)
-            blocklists.extend(str(path) for path in staging_folder.iterdir() if path.is_file())
+            if staging_folder.exists():
+                blocklists.extend(str(path) for path in staging_folder.iterdir() if path.is_file())
 
             file.write(f"    #-----{tag} blocklists-----\n")
 
             worker = FileWorker(blocklists, is_ipv4)
             write_set(file, set_name, is_ipv4, worker)
-            
-            if user_entries:
-                worker = ListWorker(user_entries, is_ipv4)
-                write_set(file, user_defined_set_name, is_ipv4, worker)
-        file.write("}\n")
-
 
 if __name__ == "__main__":
   main()
+
+{% endraw %}

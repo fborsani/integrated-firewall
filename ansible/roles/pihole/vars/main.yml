@@ -7,6 +7,7 @@ pihole_docker_sql_volume: "{{ pihole_work_dir }}/sql"
 pihole_docker_sql_file: "script.sql"
 pihole_container_sql_folder: "/sql"
 pihole_list_server_name: "list-server"
+pihole_list_server_ip: "172.28.0.200"
 pihole_list_server_port: 8080
 pihole_rule_configurator_script: "{{ pihole_work_dir }}/list_config.py"
 pihole_rule_files_staging_folder: "{{ pihole_work_dir }}/rule_staging"

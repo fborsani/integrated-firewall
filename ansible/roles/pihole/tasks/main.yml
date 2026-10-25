@@ -27,8 +27,8 @@
         name: "{{ pihole_docker_network_name }}"
         driver: bridge
         ipam_config:
-          - subnet: "{{ pihole.subnet }}"
-            gateway: "{{ pihole.gateway_ip }}"
+          - subnet: "{{ global.docker.subnet }}"
+            gateway: "{{ global.docker.gateway_ip }}"
 
     - name: Run Pi-hole container
       community.docker.docker_container:
@@ -38,7 +38,7 @@
         restart_policy: unless-stopped
         networks:
           - name: "{{ pihole_docker_network_name }}"
-            ipv4_address: "{{ pihole.resolver_ipv4_address }}"
+            ipv4_address: "{{ global.resolver_ip }}"
         ports: >-
           {{
             ["53:53/tcp", "53:53/udp"]

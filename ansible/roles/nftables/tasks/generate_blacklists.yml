@@ -1,13 +1,13 @@
 ---
 - name: Generate IP blacklist rules
   block:
-    - name: Get remote blacklists:
+    - name: Get remote blacklists
       block:
         - name: Create staging folder
           ansible.builtin.file:
             path: "{{ item }}"
             state: directory
-            loop:
+          loop:
             - "{{ nftables_staging_folder_ipv4 }}"
             - "{{ nftables_staging_folder_ipv6 }}"
 
@@ -18,9 +18,18 @@
             owner: "{{ global.file_owner }}"
             group: "{{ global.file_group }}"
             mode: "0700"
+
+        - name: Run script
+          ansible.builtin.command: "python3 {{ nftables_remote_lists_download_script }}"
+          register: result
+
+        - name: Print script output
+          ansible.builtin.debug:
+            var: result.stdout
+            
       when: >
-        nftables.remote_blacklists.ipv4 | default([]) | length > 0 or
-        nftables.remote_blacklists.ipv6 | default([]) | length > 0
+        (nftables.remote_blacklists.ipv4 | default([]) | length > 0) or
+        (nftables.remote_blacklists.ipv6 | default([]) | length > 0)
       always:
         - name: Remove download script
           ansible.builtin.file:
@@ -29,18 +38,19 @@
         
     - name: Deploy blacklist rule generation script
       ansible.builtin.template:
-        src: generate_blacklist.py.j2
+        src: workers/generate_blacklist.py.j2
         dest: "{{ nftables_blacklist_generation_script }}"
         owner: "{{ global.file_owner }}"
         group: "{{ global.file_group }}"
         mode: "0700"
 
-    - name: Run generation script
-      ansible.builtin.include_role:
-        name: utils
-        tasks_from: run_python.yml
-      vars:
-        script_path: "{{ nftables_blacklist_generation_script }}"
+    - name: Run script
+      ansible.builtin.command: "python3 {{ nftables_blacklist_generation_script }}"
+      register: result
+
+    - name: Print script output
+      ansible.builtin.debug:
+        var: result.stdout
 
   always:
     - name: Remove generation script

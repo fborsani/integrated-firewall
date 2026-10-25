@@ -1,11 +1,12 @@
+#!/usr/sbin/nft -f
+
 {% set ipv4_addresses = nftables.user_defined_banned_ips.ipv4 | default([], true) | length > 0 %}
 {% set ipv6_addresses = nftables.user_defined_banned_ips.ipv6 | default([], true) | length > 0 %}
-{% set generated_rules_exist = nftables_blacklist_rule_output_file.stat.exists %}
-{% set include_dns_rules = pihole.enabled | default(False) %}
+{% set generated_rules_exist = generated_rule_file.stat.exists %}
 
-table inet {{ nftables_root_table }} {
+table inet {{ nftables_blocklist_table }} {
 {% if generated_rules_exist %}
-    include "{{ nftables_blacklist_rule_output_file }}"
+    include "{{ nftables_generated_list_file }}"
 {% endif %}
 
 {% if ipv4_addresses %}
@@ -49,3 +50,62 @@ table inet {{ nftables_root_table }} {
 {% endif %}
     }
 }
+
+{% if global.force_internal_dns %}
+
+table inet {{ nftables_dns_rule_table }} {
+    set docker_nets {
+        type ipv4_addr
+        flags interval
+        elements = {
+            {{ global.docker.subnet }}
+        }
+    }
+
+    chain input {
+        type filter hook input priority -10; policy accept;
+
+        ip saddr @docker_nets udp sport 53 accept
+        ip saddr @docker_nets tcp sport 53 accept
+
+        udp dport 53 drop
+        tcp dport 53 drop
+
+        tcp dport 853 drop
+        udp dport 853 drop
+    }
+
+    chain output {
+        type filter hook output priority -10; policy accept;
+
+        ip daddr @docker_nets udp dport 53 accept
+        ip daddr @docker_nets tcp dport 53 accept
+
+        oifname "lo" udp dport 53 accept
+        oifname "lo" tcp dport 53 accept
+
+        udp dport 53 drop
+        tcp dport 53 drop
+
+        tcp dport 853 drop
+        udp dport 853 drop
+    }
+
+    chain forward {
+        type filter hook forward priority -10; policy accept;
+
+        ip saddr @docker_nets udp dport 53 accept
+        ip saddr @docker_nets tcp dport 53 accept
+
+        ip daddr @docker_nets udp sport 53 accept
+        ip daddr @docker_nets tcp sport 53 accept
+
+        ip saddr @docker_nets udp dport 853 accept
+        ip saddr @docker_nets tcp dport 853 accept
+
+        ip daddr @docker_nets udp sport 853 accept
+        ip daddr @docker_nets tcp sport 853 accept
+    }
+}
+
+{% endif %}
