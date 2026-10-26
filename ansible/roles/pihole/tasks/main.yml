@@ -36,6 +36,7 @@
         image: "{{ pihole_image }}:{{ pihole.version }}"
         state: started
         restart_policy: unless-stopped
+        dns_servers: "{{ pihole.upstream_dns }}"
         networks:
           - name: "{{ pihole_docker_network_name }}"
             ipv4_address: "{{ global.resolver_ip }}"

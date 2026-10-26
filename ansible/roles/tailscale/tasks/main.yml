@@ -29,17 +29,6 @@
         + (['--advertise-tags=' ~ (tailscale.host_config.advertise_tags | join(','))] if tailscale.host_config.advertise_tags | default([]) | length > 0 else [])
         + ['--advertise-exit-node']
       }}
-    configure_internal_resolver: "{{ pihole.enabled and not pihole.forward_localhost_traffic }}"
-
-- name: Configure container resolver
-  ansible.builtin.copy:
-    dest: "{{ tailscale_resolv_conf_file }}"
-    content: |
-      nameserver {{ global.resolver_ip }}
-    owner: "{{ global.file_owner }}"
-    group: "{{ global.file_group }}"
-    mode: '0644'
-  when: configure_internal_resolver
 
 - name: Run Tailscale container
   community.docker.docker_container:
@@ -48,6 +37,7 @@
     state: started
     restart_policy: unless-stopped
     network_mode: host
+    dns_servers: "{{ [global.resolver_ip] }}"
     privileged: true
     pull: true
     capabilities:
@@ -55,12 +45,8 @@
       - NET_RAW
     devices:
       - "{{ tailscale_tun_interface }}:/dev/net/tun"
-    volumes: >-
-      {{
-        []
-        + [tailscale_work_dir ~ "/lib/tailscale:/var/lib/tailscale"]
-        + ([tailscale_resolv_conf_file ~ ":/etc/resolv.conf"] if configure_internal_resolver else [])
-      }}
+    volumes:
+      - "{{ tailscale_work_dir ~ '/lib/tailscale:/var/lib/tailscale' }}"
     env:
       TS_STATE_DIR: /var/lib/tailscale
       TS_AUTHKEY: "{{ tailscale.auth_key }}"
