@@ -1,5 +1,5 @@
 ---
-- name: Create Pi-hole directories
+- name: Create Nftables directory
   ansible.builtin.file:
     path: "{{ nftables_work_dir }}"
     state: directory

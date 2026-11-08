@@ -1,0 +1,4 @@
+squid_work_dir: "{{ global.work_dir }}/squid"
+squid_conf_file: "{{ squid_work_dir }}/squid.conf"
+squid_image: ubuntu/squid
+squid_container_name: squid-proxy

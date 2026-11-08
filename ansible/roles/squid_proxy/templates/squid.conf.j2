@@ -1,0 +1,68 @@
+{% set filter_cidr = squid_proxy.security.restrict_cidr | bool %}
+{% set filter_ports = squid_proxy.security.restrict_ports | bool %}
+{% set use_internal_dns = global.force_internal_dns | bool %}
+{% set security_enabled = filter_cidr or filter_ports %}
+
+# ==========================================
+# Squid Forward Proxy
+# ==========================================
+
+# Listening interface and port
+http_port 0.0.0.0:{{ squid_proxy.port | default(9000) | int }}
+
+# ==========================================
+# DNS configuration
+# ==========================================
+
+{% if use_internal_dns %}
+dns_nameservers {{ global.resolver_ip }}
+{% endif %}
+
+positive_dns_ttl 0 seconds
+negative_dns_ttl 0 seconds
+
+{%if security_enabled %}
+# ==========================================
+# Access control
+# ==========================================
+{% if filter_cidr %}
+acl allowed_network src {{ squid_proxy.security.allowed_cidr }}
+{% endif %}
+
+{% if filter_ports %}
+acl allowed_ports port {{ ((squid_proxy.security.allowed_http_ports | default([],true)) + (squid_proxy.security.allowed_https_ports | default([],true))) | join(' ') }}
+acl ssl_ports port {{ squid_proxy.security.allowed_https_ports | default([],true) | join(" ") }}
+
+http_access deny !allowed_ports
+http_access deny CONNECT !ssl_ports
+{% endif %}
+
+{% if filter_cidr %}
+http_access allow allowed_network
+{% endif %}
+
+http_access deny all
+{% endif %}
+
+# ==========================================
+# Caching
+# ==========================================
+
+cache deny all
+
+# ==========================================
+# Logging
+# ==========================================
+
+access_log stdio:/var/log/squid/access.log
+cache_log /var/log/squid/cache.log
+
+debug_options ALL,1
+
+cache_store_log none
+
+# ==========================================
+# Miscellaneous
+# ==========================================
+
+visible_hostname squid_proxy

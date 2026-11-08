@@ -1,0 +1,28 @@
+- name: Create Squid state directory
+  ansible.builtin.file:
+    path: "{{ squid_work_dir }}"
+    state: directory
+    owner: "{{ global.file_owner }}"
+    group: "{{ global.file_group }}"
+    mode: "{{ global.file_perms }}"
+  notify: Restart Squid Proxy
+
+- name: Create config file
+  ansible.builtin.template:
+    src: squid.conf.j2
+    dest: "{{ squid_conf_file }}"
+    owner: "{{ global.file_owner }}"
+    group: "{{ global.file_group }}"
+    mode: "0644"
+
+- name: Run Squid container
+  community.docker.docker_container:
+    name: "{{ squid_container_name }}"
+    image: "{{ squid_image }}:{{ squid_proxy.version }}"
+    state: started
+    restart_policy: unless-stopped
+    network_mode: host
+    dns_servers: "{{ [global.resolver_ip] }}"
+    pull: true
+    volumes:
+      - "{{ squid_conf_file ~ ':/etc/squid/squid.conf' }}"

@@ -3,6 +3,7 @@
 {% set ipv4_addresses = nftables.user_defined_banned_ips.ipv4 | default([], true) | length > 0 %}
 {% set ipv6_addresses = nftables.user_defined_banned_ips.ipv6 | default([], true) | length > 0 %}
 {% set generated_rules_exist = generated_rule_file.stat.exists %}
+{% set logging_enabled = nftables.logging.enabled %}
 
 table inet {{ nftables_blocklist_table }} {
 {% if generated_rules_exist %}
@@ -34,9 +35,51 @@ table inet {{ nftables_blocklist_table }} {
     }
 {% endif %}
 
+    chain input {
+        type filter hook input priority -9; policy accept;
+{% if ipv4_addresses %}
+        {% if logging_enabled %}ip saddr @user_defined_ipv4 drop {{ nftables_log_config_line_req }}{% endif %}
+        ip saddr @user_defined_ipv4 drop
+{% endif %}
+{% if ipv6_addresses %}
+        {% if logging_enabled %}ip6 saddr @user_defined_ipv6 drop {{ nftables_log_config_line_req }}{% endif %}
+        ip6 saddr @user_defined_ipv6 drop
+{% endif %}
+
+{% if generated_rules_exist %}
+        {% if logging_enabled %}ip saddr @{{ nftables_blacklist_set_ipv4_name }} {{ nftables_log_config_line_req }}{% endif %}
+        ip saddr @{{ nftables_blacklist_set_ipv4_name }} drop
+
+        {% if logging_enabled %}ip6 saddr @{{ nftables_blacklist_set_ipv6_name }} {{ nftables_log_config_line_req }}{% endif %}
+        ip6 saddr @{{ nftables_blacklist_set_ipv6_name }} drop
+{% endif %}
+
+    }
+
+    chain output {
+        type filter hook output priority -9; policy accept;
+{% if ipv4_addresses %}
+        {% if logging_enabled %}ip daddr @user_defined_ipv4 drop {{ nftables_log_config_line_req }}{% endif %}
+        ip daddr @user_defined_ipv4 drop
+{% endif %}
+{% if ipv6_addresses %}
+        {% if logging_enabled %}ip6 daddr @user_defined_ipv6 drop {{ nftables_log_config_line_req }}{% endif %}
+        ip6 daddr @user_defined_ipv6 drop
+{% endif %}
+
+{% if generated_rules_exist %}
+        {% if logging_enabled %}ip daddr @{{ nftables_blacklist_set_ipv4_name }} {{ nftables_log_config_line_req }}{% endif %}
+        ip daddr @{{ nftables_blacklist_set_ipv4_name }} drop
+
+        {% if logging_enabled %}ip6 daddr @{{ nftables_blacklist_set_ipv6_name }} {{ nftables_log_config_line_req }}{% endif %}
+        ip6 daddr @{{ nftables_blacklist_set_ipv6_name }} drop
+{% endif %}
+
+    }
+
     chain forward {
-        type filter hook forward priority -10;
-        policy accept;
+        type filter hook forward priority -9; policy accept;
+
 {% if ipv4_addresses %}
         ip daddr @user_defined_ipv4 drop
 {% endif %}
@@ -45,8 +88,17 @@ table inet {{ nftables_blocklist_table }} {
 {% endif %}
 
 {% if generated_rules_exist %}
+        {% if logging_enabled %}ip daddr @{{ nftables_blacklist_set_ipv4_name }} {{ nftables_log_config_line_req }}{% endif %}
         ip daddr @{{ nftables_blacklist_set_ipv4_name }} drop
+
+        {% if logging_enabled %}ip saddr @{{ nftables_blacklist_set_ipv4_name }} {{ nftables_log_config_line_req }}{% endif %}
+        ip saddr @{{ nftables_blacklist_set_ipv4_name }} drop
+
+        {% if logging_enabled %}ip6 daddr @{{ nftables_blacklist_set_ipv6_name }} {{ nftables_log_config_line_req }}{% endif %}
         ip6 daddr @{{ nftables_blacklist_set_ipv6_name }} drop
+
+        {% if logging_enabled %}ip6 saddr @{{ nftables_blacklist_set_ipv6_name }} {{ nftables_log_config_line_req }}{% endif %}
+        ip6 saddr @{{ nftables_blacklist_set_ipv6_name }} drop
 {% endif %}
     }
 }
@@ -68,10 +120,16 @@ table inet {{ nftables_dns_rule_table }} {
         ip saddr @docker_nets udp sport 53 accept
         ip saddr @docker_nets tcp sport 53 accept
 
+        {% if logging_enabled %}udp dport 53 {{ nftables_log_config_line_dns }}{% endif %}
         udp dport 53 drop
+
+        {% if logging_enabled %}tcp dport 53 {{ nftables_log_config_line_dns }}{% endif %}
         tcp dport 53 drop
 
+        {% if logging_enabled %}tcp dport 853 {{ nftables_log_config_line_dns }}{% endif %}
         tcp dport 853 drop
+
+        {% if logging_enabled %}udp dport 853 {{ nftables_log_config_line_dns }}{% endif %}
         udp dport 853 drop
     }
 
@@ -84,10 +142,16 @@ table inet {{ nftables_dns_rule_table }} {
         oifname "lo" udp dport 53 accept
         oifname "lo" tcp dport 53 accept
 
+        {% if logging_enabled %}udp dport 53 {{ nftables_log_config_line_dns }}{% endif %}
         udp dport 53 drop
+
+        {% if logging_enabled %}tcp dport 53 {{ nftables_log_config_line_dns }}{% endif %}
         tcp dport 53 drop
 
+        {% if logging_enabled %}tcp dport 853 {{ nftables_log_config_line_dns }}{% endif %}
         tcp dport 853 drop
+
+        {% if logging_enabled %}udp dport 853 {{ nftables_log_config_line_dns }}{% endif %}
         udp dport 853 drop
     }
 

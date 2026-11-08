@@ -22,6 +22,17 @@ tailscale:
     ssh_enabled: false
     advertise_tags: []
 
+squid_proxy:
+  enabled: true
+  version: latest
+  port: 9000
+  security:
+    restrict_cidr: true
+    restrict_ports: true
+    allowed_cidr: 192.168.0.1/24
+    allowed_http_ports: []
+    allowed_https_ports: []
+
 pihole:
   enabled: true
   version: "latest"
@@ -68,6 +79,10 @@ nftables:
   enabled: true
   always_reload_lists: false
   remote_download_workers: 5
+  logging:
+    enabled: true
+    max_events_per_second: 10
+    burst: 20
   remote_blacklists: []
   local_blacklists: []
   user_defined_banned_ips:

@@ -16,4 +16,6 @@ nftables_blacklist_set_ipv4_name: "blacklist_ipv4"
 nftables_blacklist_set_ipv6_name: "blacklist_ipv6"
 nftables_blacklist_user_set_ipv4_name: "blacklist_user_ipv4"
 nftables_blacklist_user_set_ipv6_name: "blacklist_user_ipv6"
+nftables_log_config_line_dns: "limit rate {{ nftables.logging.max_events_per_second | default(10, true) }}/second burst {{ nftables.logging.burst | default(20, true) }} packets log prefix \"FW_DROPPED_DNS \" flags all\n"
+nftables_log_config_line_req: "limit rate {{ nftables.logging.max_events_per_second | default(10, true) }}/second burst {{ nftables.logging.burst | default(20, true) }} packets log prefix \"FW_DROPPED_REQ \" flags all\n"
 

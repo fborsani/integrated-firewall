@@ -9,4 +9,5 @@
   roles:
     - pihole
     - tailscale
+    - squid_proxy
     - nftables
