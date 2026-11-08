@@ -54,7 +54,8 @@
         env:
           TZ: "{{ global.timezone }}"
           FTLCONF_webserver_api_password: "{{ pihole.dashboard.web_password }}"
-          PIHOLE_DNS_: "{{ pihole.upstream_dns | join(';') }}"
+          FTLCONF_dns_upstreams: "{{ pihole.upstream_dns | join(';') }}"
+          FTLCONF_dns_listeningMode: 'ALL'
           PIHOLE_UID: "{{ pihole_user_id | string }}"
           PIHOLE_GID: "{{ pihole_group_id | string }}"
           FTLCONF_dns_queryLogging: "{{ pihole.logging.enabled | default(pihole_logging_default_enabled) | string }}"
