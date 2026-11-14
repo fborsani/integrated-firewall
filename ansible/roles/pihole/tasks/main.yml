@@ -30,22 +30,26 @@
           - subnet: "{{ global.docker.subnet }}"
             gateway: "{{ global.docker.gateway_ip }}"
 
+    - name: Set upstream DNS configuration
+      ansible.builtin.set_fact:
+        upstream_dns: "{{ dnscrypt_resolver_ip ~ '#' ~ dnscrypt_resolver_port if pihole.dnscrypt.enabled else (pihole.upstream_dns | join(';')) }}"
+        bootstrap_dns: "{{ pihole.upstream_dns }}"
+
     - name: Run Pi-hole container
       community.docker.docker_container:
         name: "{{ pihole_container_name }}"
         image: "{{ pihole_image }}:{{ pihole.version }}"
         state: started
         restart_policy: unless-stopped
-        dns_servers: "{{ pihole.upstream_dns }}"
+        dns_servers: "{{ bootstrap_dns }}"
         networks:
           - name: "{{ pihole_docker_network_name }}"
             ipv4_address: "{{ global.resolver_ip }}"
         ports: >-
           {{
-            ["53:53/tcp", "53:53/udp"]
-            + ([pihole.dashboard.port ~ ":80/tcp"]
-              if pihole.dashboard.enabled | default(false)
-              else [])
+            []
+            + (["53:53/tcp", "53:53/udp"] if (pihole.expose_resolver | default(false)) else [])
+            + ([pihole.dashboard.port ~ ":80/tcp"] if pihole.dashboard.enabled | default(false) else [])
           }}
         volumes:
           - "{{ pihole_work_dir }}/etc-pihole:/etc/pihole"
@@ -54,7 +58,7 @@
         env:
           TZ: "{{ global.timezone }}"
           FTLCONF_webserver_api_password: "{{ pihole.dashboard.web_password }}"
-          FTLCONF_dns_upstreams: "{{ pihole.upstream_dns | join(';') }}"
+          FTLCONF_dns_upstreams: "{{ upstream_dns }}"
           FTLCONF_dns_listeningMode: 'ALL'
           PIHOLE_UID: "{{ pihole_user_id | string }}"
           PIHOLE_GID: "{{ pihole_group_id | string }}"
@@ -63,7 +67,11 @@
           FTLCONF_misc_privacylevel: "{{ pihole.logging.privacy_level | default(pihole_logging_default_privacy_level) | string }}"
         capabilities:
           - NET_ADMIN
-        pull: true
+
+    - name: Create dnscrypt service
+      ansible.builtin.import_tasks: 
+        file: dnscrypt.yml
+      when: pihole.dnscrypt.enabled
 
     - name: Manage resolver configuration
       ansible.builtin.import_tasks: 

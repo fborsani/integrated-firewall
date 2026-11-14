@@ -1,0 +1,66 @@
+- name: Create dnscrypt config folder
+  ansible.builtin.file:
+    path: "{{ dnscrypt_work_dir }}"
+    state: directory
+    owner: "{{ global.file_owner }}"
+    group: "{{ global.file_group }}"
+    mode: "{{ global.file_perms }}"
+
+- name: Deploy DNSCrypt configuration
+  ansible.builtin.template:
+    src: dnscrypt-proxy.toml.j2
+    dest: "{{ dnscrypt_conf_file }}"
+    owner: "{{ global.file_owner }}"
+    group: "{{ global.file_group }}"
+    mode: "{{ global.file_perms }}"
+
+- name: Create DNSCrypt container
+  community.docker.docker_container:
+    name: "{{ dnscrypt_container_name }}"
+    image: alpine:latest
+    state: started
+    restart_policy: unless-stopped
+    restart: true
+    networks:
+      - name: "{{ pihole_docker_network_name }}"
+        ipv4_address: "{{ dnscrypt_resolver_ip }}"
+    command:
+      - sh
+      - -c
+      - |
+        echo '[*] Installing required packages...'
+        apk add --no-cache dnscrypt-proxy bind-tools || exit 1
+
+        echo '[*] Validating configuration...'
+        if ! dnscrypt-proxy -config /etc/dnscrypt-proxy/dnscrypt-proxy.toml -check; then
+          echo '[-] ERROR: Configuration validation failed!'
+          exit 1
+        fi
+
+        echo '[+] Configuration validation successful.'
+        echo '[*] Starting DNSCrypt proxy...'
+
+        exec dnscrypt-proxy -config /etc/dnscrypt-proxy/dnscrypt-proxy.toml
+    volumes:
+      - "{{ dnscrypt_conf_file }}:/etc/dnscrypt-proxy/dnscrypt-proxy.toml:ro"
+    published_ports:
+      - "{{ dnscrypt_resolver_port }}:{{ dnscrypt_resolver_port }}/tcp"
+      - "{{ dnscrypt_resolver_port }}:{{ dnscrypt_resolver_port }}/udp"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "dig @127.0.0.1 -p {{ dnscrypt_resolver_port }} google.com A +time=3 +tries=1 +short | grep -q ."
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+- name: Wait for DNSCrypt
+  community.docker.docker_container_info:
+    name: "{{ dnscrypt_container_name }}"
+  register: dnscrypt_container_info
+  until:
+    - dnscrypt_container_info.container.State.Status == 'running'
+    - dnscrypt_container_info.container.State.Health.Status | default('') == 'healthy'
+  retries: 20
+  delay: 6

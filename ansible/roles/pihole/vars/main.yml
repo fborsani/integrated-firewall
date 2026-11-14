@@ -19,3 +19,9 @@ pihole_group_id: 2000
 pihole_logging_default_enabled: true
 pihole_logging_default_retention_days: 15
 pihole_logging_default_privacy_level: 0
+
+dnscrypt_work_dir: "{{ global.work_dir }}/dnscrypt"
+dnscrypt_conf_file: "{{ dnscrypt_work_dir}}/dnscrypt-proxy.toml"
+dnscrypt_container_name: "dnscrypt"
+dnscrypt_resolver_ip: "172.28.0.3"
+dnscrypt_resolver_port: 5053

@@ -5,6 +5,8 @@ global:
   file_owner: "root"
   file_group: "root"
   file_perms: "755"
+  #If set to true the /etc/resolv.conf file is edited to route all localhost traffic to the pihole container including traffic from tailscale,
+  #if set to false only the tailscale container is configured while localhost continues to use its own resolvers.
   force_internal_dns: true
   resolver_ip: 172.28.0.2
   docker:
@@ -36,9 +38,7 @@ squid_proxy:
 pihole:
   enabled: true
   version: "latest"
-  #If set to true the /etc/resolv.conf file is edited to route all localhost traffic to the pihole container including traffic from tailscale,
-  #if set to false only the tailscale container is configured while localhost continues to use its own resolvers.
-  forward_localhost_traffic: false
+  expose_resolver: false
   always_reload_lists: true
   dashboard:
     enabled: false
@@ -74,6 +74,30 @@ pihole:
 # - exact: match only the specified domain
 # - regex: treat the domain field as a regex
 # - wildcard: match the domain and all subdomains akin to doing *.domain.com
+  dnscrypt:
+    enabled: true
+    servers:
+      resolvers:
+        - https://raw.githubusercontent.com/DNSCrypt/dnscrypt-resolvers/master/v3/public-resolvers.md
+        - https://download.dnscrypt.info/resolvers-list/v3/public-resolvers.md
+        - https://cdn.jsdelivr.net/gh/DNSCrypt/dnscrypt-resolvers@master/v3/public-resolvers.md
+      filters:
+        upstream_servers: []
+        ipv4_servers: true
+        ipv6_servers: false
+        dnscrypt_servers: true
+        doh_servers: true
+        odoh_servers: false
+    dns_params:
+      require_dnssec: true
+      require_nolog: true
+      require_nofilter: true
+    logging:
+      enabled: true
+      level: 0
+      max_age: 7
+      max_backups: 1
+
 
 nftables:
   enabled: true
