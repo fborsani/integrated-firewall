@@ -1,0 +1,11 @@
+internal:
+  etc_folder: "{{ global.work_dir }}/reqs"
+  images:
+    base: alpine:3.24
+    image_namespace: "integrated-firewall"
+    default_version: "1.0.0"
+    work_dir: "{{ internal.etc_folder }}/images"
+  python:
+    venv: "{{ internal.etc_folder }}/venv"
+    requirements_file: "{{ playbook_dir }}/requirements.txt"
+  

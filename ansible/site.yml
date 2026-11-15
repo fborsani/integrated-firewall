@@ -5,8 +5,10 @@
 
   vars_files:
     - ../vars/main.yml
+    - ../vars/internal.yml
 
   roles:
+    - init
     - pihole
     - tailscale
     - squid_proxy

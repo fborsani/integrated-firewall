@@ -1,0 +1,58 @@
+- name: Check Docker daemon availability
+  ansible.builtin.command:
+    cmd: docker info
+  register: docker_status
+  changed_when: false
+  failed_when: docker_status.rc != 0
+
+- name: Install Python and Pip
+  ansible.builtin.package:
+    name:
+      - python3
+      - python3-pip
+    state: present
+
+- name: Create work directory
+  ansible.builtin.file:
+    path: "{{ global.work_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Create etc folder
+  ansible.builtin.file:
+    path: "{{ internal.etc_folder }}"
+    state: directory
+    mode: "0755"
+
+- name: Create Python virtual environment
+  ansible.builtin.command:
+    cmd: python3 -m venv "{{ internal.python.venv }}"
+    creates: "{{ internal.python.venv }}/bin/python"
+
+- name: Install Python dependencies
+  ansible.builtin.pip:
+    requirements: "{{ internal.python.requirements_file }}"
+    virtualenv: "{{ internal.python.venv }}"
+    virtualenv_command: python3 -m venv
+
+- name: Build Docker images
+  block:
+    - name: Pull base docker image
+      community.docker.docker_image:
+        name: "{{ internal.images.base }}"
+        source: pull
+
+    - name: Discover Docker images
+      ansible.builtin.find:
+        paths: "{{ role_path }}/images/"
+        patterns: "Dockerfile.j2"
+        file_type: file
+        recurse: true
+      register: docker_images
+
+    - name: Build Docker images
+      ansible.builtin.include_tasks:
+        file: build_docker_image.yml
+      loop: "{{ docker_images.files | map(attribute='path') | map('dirname') | map('basename') | list }}"
+      loop_control:
+        loop_var: image_name

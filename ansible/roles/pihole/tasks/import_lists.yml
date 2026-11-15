@@ -30,13 +30,13 @@
         group: "{{ global.file_group }}"
         mode: "0700"
 
-    - name: Run script
-      ansible.builtin.command: "python3 {{ pihole_rule_configurator_script }}"
-      register: result
-
-    - name: Print script output
-      ansible.builtin.debug:
-        var: result.stdout
+    - name: Run rule generation script
+      ansible.builtin.include_role:
+        name: utils
+        tasks_from: run_python
+      vars:
+        script_path: "{{ pihole_rule_configurator_script }}"
+        print_output: true
 
     - name: Start temporary Pi-hole blacklist server
       community.docker.docker_container:

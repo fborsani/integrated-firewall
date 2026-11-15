@@ -1,0 +1,30 @@
+- name: Prepare and build {{ image_name }}
+  block:
+    - name: "{{ image_name }} - Create image directory"
+      ansible.builtin.file:
+        path: "{{ internal.etc_folder }}/{{ image_name }}"
+        state: directory
+        mode: "0755"
+
+    - name: "{{ image_name }} - Generate Dockerfile"
+      ansible.builtin.template:
+        src: "images/{{ image_name }}/Dockerfile.j2"
+        dest: "{{ internal.etc_folder }}/{{ image_name }}/Dockerfile"
+        mode: "0644"
+
+    #We use command instead of image_build because the latter does not support the --network parameter
+    - name: "{{ image_name }} - Build Docker image"
+      ansible.builtin.command:
+        argv:
+          - docker
+          - build
+          - --network=host
+          - --tag
+          - "{{ internal.images.image_namespace }}/{{ image_name }}:{{ internal.images.default_version }}"
+          - --file
+          - "{{ internal.etc_folder }}/{{ image_name }}/Dockerfile"
+          - "{{ role_path }}/images/{{ image_name }}"
+  rescue:
+    - name: Failed to build images
+      ansible.builtin.fail:
+        msg: "Failed to build Docker image: {{ image_name }}. Check previous steps for errors"

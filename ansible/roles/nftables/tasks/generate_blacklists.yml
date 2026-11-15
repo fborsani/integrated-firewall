@@ -19,13 +19,13 @@
             group: "{{ global.file_group }}"
             mode: "0700"
 
-        - name: Run script
-          ansible.builtin.command: "python3 {{ nftables_remote_lists_download_script }}"
-          register: result
-
-        - name: Print script output
-          ansible.builtin.debug:
-            var: result.stdout
+        - name: Run rulesets retrieval script
+          ansible.builtin.include_role:
+            name: utils
+            tasks_from: run_python
+          vars:
+            script_path: "{{ nftables_remote_lists_download_script }}"
+            print_output: true
             
       when: >
         (nftables.remote_blacklists.ipv4 | default([]) | length > 0) or
@@ -36,7 +36,7 @@
             path: "{{ nftables_remote_lists_download_script }}"
             state: absent
         
-    - name: Deploy blacklist rule generation script
+    - name: Deploy blocklist rule generation script
       ansible.builtin.template:
         src: workers/generate_blacklist.py.j2
         dest: "{{ nftables_blacklist_generation_script }}"
@@ -44,13 +44,13 @@
         group: "{{ global.file_group }}"
         mode: "0700"
 
-    - name: Run script
-      ansible.builtin.command: "python3 {{ nftables_blacklist_generation_script }}"
-      register: result
-
-    - name: Print script output
-      ansible.builtin.debug:
-        var: result.stdout
+    - name: Run rule generation script
+      ansible.builtin.include_role:
+        name: utils
+        tasks_from: run_python
+      vars:
+        script_path: "{{ nftables_blacklist_generation_script }}"
+        print_output: true
 
   always:
     - name: Remove generation script

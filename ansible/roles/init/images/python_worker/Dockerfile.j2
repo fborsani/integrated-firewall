@@ -1,0 +1,14 @@
+FROM {{ internal.images.base }}
+
+WORKDIR /app
+
+RUN command -v python3 >/dev/null 2>&1 || apk add --no-cache python3
+RUN command -v pip3 >/dev/null 2>&1 || apk add --no-cache py3-pip
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY . .
+
+RUN python3 -m pip install --no-cache-dir -r requirements.txt
+
+CMD ["python3"]

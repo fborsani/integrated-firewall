@@ -1,9 +1,31 @@
 # Run a python script using the globally specified venv
 # Inputs:
 # - script_path: Path to script to execute
+# - params: Script parameters if any
 # - output_var: Name of variable to use to store the script output
+# - print_output: <true/false> Print script output (default: false)
+# - no_log: Hide task output in Ansible logs (default: false)
+
 ---
 - name: Run script
   ansible.builtin.command:
-    cmd: "{{ global.venv_path }}/bin/python {{ script_path }}"
-    register: "{{ output_var }}"
+    argv: >-
+      {{
+        [internal.python.venv ~ '/bin/python', script_path]
+        + (params | default([]))
+      }}
+  register: result
+  no_log: "{{ no_log | default(false) | bool }}"
+
+- name: Print script output
+  ansible.builtin.debug:
+    var: result.stdout
+  when: print_output | default(false) | bool
+  no_log: "{{ no_log | default(false) | bool }}"
+
+- name: Store script result to custom variable
+  ansible.builtin.set_fact:
+    "{{ output_var }}": "{{ result }}"
+  when:
+    - output_var is defined and (output_var | length > 0)
+  no_log: "{{ no_log | default(false) | bool }}"
