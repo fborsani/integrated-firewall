@@ -14,33 +14,28 @@
     group: "{{ global.file_group }}"
     mode: "{{ global.file_perms }}"
 
+- name: Deploy DNSCrypt Dockerfile
+  ansible.builtin.copy:
+    src: files/dnscrypt/Dockerfile
+    dest: "{{ dnscrypt_work_dir }}/Dockerfile"
+    owner: "{{ global.file_owner }}"
+    group: "{{ global.file_group }}"
+    mode: "{{ global.file_perms }}"
+  notify: Build DNSCrypt image
+
+- name: Trigger pending build handler
+  ansible.builtin.meta: flush_handlers
+
 - name: Create DNSCrypt container
   community.docker.docker_container:
     name: "{{ dnscrypt_container_name }}"
-    image: alpine:latest
+    image: "{{ dnscrypt_image_name }}:{{ dnscrypt_image_tag }}"
     state: started
     restart_policy: unless-stopped
     restart: true
     networks:
       - name: "{{ pihole_docker_network_name }}"
         ipv4_address: "{{ dnscrypt_resolver_ip }}"
-    command:
-      - sh
-      - -c
-      - |
-        echo '[*] Installing required packages...'
-        apk add --no-cache dnscrypt-proxy bind-tools || exit 1
-
-        echo '[*] Validating configuration...'
-        if ! dnscrypt-proxy -config /etc/dnscrypt-proxy/dnscrypt-proxy.toml -check; then
-          echo '[-] ERROR: Configuration validation failed!'
-          exit 1
-        fi
-
-        echo '[+] Configuration validation successful.'
-        echo '[*] Starting DNSCrypt proxy...'
-
-        exec dnscrypt-proxy -config /etc/dnscrypt-proxy/dnscrypt-proxy.toml
     volumes:
       - "{{ dnscrypt_conf_file }}:/etc/dnscrypt-proxy/dnscrypt-proxy.toml:ro"
     published_ports:

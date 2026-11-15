@@ -1,0 +1,4 @@
+---
+- name: Manage Dnscrypt
+  ansible.builtin.import_tasks: 
+    file: "{{ 'dnscrypt/start.yml' if pihole.dnscrypt.enabled else 'dnscrypt/stop.yml' }}"

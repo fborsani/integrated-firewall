@@ -1,0 +1,9 @@
+- name: Build DNSCrypt image
+  community.docker.docker_image:
+    name: "{{ dnscrypt_image_name }}"
+    tag: "{{ dnscrypt_image_tag }}"
+    source: build
+    build:
+      path: "{{ dnscrypt_work_dir }}"
+      dockerfile: Dockerfile
+      pull: true
