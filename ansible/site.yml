@@ -13,3 +13,4 @@
     - tailscale
     - squid_proxy
     - nftables
+    - monitoring

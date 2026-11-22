@@ -22,7 +22,7 @@
     state: started
     restart_policy: unless-stopped
     network_mode: host
-    dns_servers: "{{ [global.resolver_ip] }}"
+    dns_servers: "{{ [internal.docker.resolver_ip] }}"
     pull: true
     volumes:
       - "{{ squid_conf_file ~ ':/etc/squid/squid.conf' }}"

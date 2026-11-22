@@ -110,7 +110,7 @@ table inet {{ nftables_dns_rule_table }} {
         type ipv4_addr
         flags interval
         elements = {
-            {{ global.docker.subnet }}
+            {{ internal.docker.subnet_cidr }}
         }
     }
 

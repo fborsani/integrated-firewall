@@ -14,18 +14,6 @@
     group: "{{ global.file_group }}"
     mode: "{{ global.file_perms }}"
 
-- name: Deploy DNSCrypt Dockerfile
-  ansible.builtin.copy:
-    src: files/dnscrypt/Dockerfile
-    dest: "{{ dnscrypt_work_dir }}/Dockerfile"
-    owner: "{{ global.file_owner }}"
-    group: "{{ global.file_group }}"
-    mode: "{{ global.file_perms }}"
-  notify: Build DNSCrypt image
-
-- name: Trigger pending build handler
-  ansible.builtin.meta: flush_handlers
-
 - name: Create DNSCrypt container
   community.docker.docker_container:
     name: "{{ dnscrypt_container_name }}"
@@ -34,7 +22,7 @@
     restart_policy: unless-stopped
     restart: true
     networks:
-      - name: "{{ pihole_docker_network_name }}"
+      - name: "{{ internal.docker.network_name }}"
         ipv4_address: "{{ dnscrypt_resolver_ip }}"
     volumes:
       - "{{ dnscrypt_conf_file }}:/etc/dnscrypt-proxy/dnscrypt-proxy.toml:ro"

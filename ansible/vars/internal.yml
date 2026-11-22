@@ -1,5 +1,12 @@
 internal:
   etc_folder: "{{ global.work_dir }}/reqs"
+  service_user: "2500"
+  service_user_perms: "0750"
+  docker:
+    network_name: "integrated_firewall"
+    subnet_cidr: "172.28.0.0/16"
+    gateway_ip: "172.28.0.1"
+    resolver_ip: "172.28.0.2"
   images:
     base: alpine:3.24
     image_namespace: "integrated-firewall"
@@ -8,4 +15,5 @@ internal:
   python:
     venv: "{{ internal.etc_folder }}/venv"
     requirements_file: "{{ playbook_dir }}/requirements.txt"
+  
   

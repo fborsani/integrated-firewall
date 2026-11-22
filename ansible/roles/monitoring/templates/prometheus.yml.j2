@@ -1,0 +1,19 @@
+global:
+  scrape_interval: {{ monitoring.scrape_interval }}
+  evaluation_interval: {{ monitoring.evaluation_interval }}
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - {{ monitoring_prometheus_container_name }}:{{ monitoring_prometheus_container_port }}
+
+  - job_name: node-exporter
+    static_configs:
+      - targets:
+          - {{ monitoring_node_exporter_container_name }}:{{ monitoring_node_exporter_container_port }}
+
+  - job_name: cadvisor
+    static_configs:
+      - targets:
+          - {{ monitoring_cadvisor_container_name }}:{{ monitoring_cadvisor_container_port }}

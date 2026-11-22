@@ -15,7 +15,7 @@ http_port 0.0.0.0:{{ squid_proxy.port | default(9000) | int }}
 # ==========================================
 
 {% if use_internal_dns %}
-dns_nameservers {{ global.resolver_ip }}
+dns_nameservers {{ internal.docker.resolver_ip }}
 {% endif %}
 
 positive_dns_ttl 0 seconds

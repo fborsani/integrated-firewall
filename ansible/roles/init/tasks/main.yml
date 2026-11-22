@@ -5,6 +5,14 @@
   changed_when: false
   failed_when: docker_status.rc != 0
 
+- name: Create dedicated Docker network
+  community.docker.docker_network:
+    name: "{{ internal.docker.network_name }}"
+    driver: bridge
+    ipam_config:
+      - subnet: "{{ internal.docker.subnet_cidr }}"
+        gateway: "{{ internal.docker.gateway_ip }}"
+
 - name: Install Python and Pip
   ansible.builtin.package:
     name:

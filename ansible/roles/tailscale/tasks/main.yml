@@ -37,7 +37,7 @@
     state: started
     restart_policy: unless-stopped
     network_mode: host
-    dns_servers: "{{ [global.resolver_ip] }}"
+    dns_servers: "{{ [internal.docker.resolver_ip] }}"
     privileged: true
     pull: true
     capabilities:

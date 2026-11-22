@@ -11,9 +11,9 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    owner: "{{ pihole_user_id }}"
-    group: "{{ pihole_group_id }}"
-    mode: "755"
+    owner: "{{ internal.service_user }}"
+    group: "{{ internal.service_user }}"
+    mode: "{{ internal.service_user_perms }}"
     recurse: true
   loop:
     - "{{ pihole_work_dir }}/etc-pihole"
@@ -22,14 +22,6 @@
 
 - name: Install dns service
   block:
-    - name: Create Pi-Hole network
-      community.docker.docker_network:
-        name: "{{ pihole_docker_network_name }}"
-        driver: bridge
-        ipam_config:
-          - subnet: "{{ global.docker.subnet }}"
-            gateway: "{{ global.docker.gateway_ip }}"
-
     - name: manage DNSCcrypt service
       ansible.builtin.import_tasks: 
         file: dnscrypt/main.yml
@@ -47,8 +39,8 @@
         restart_policy: unless-stopped
         dns_servers: "{{ bootstrap_dns }}"
         networks:
-          - name: "{{ pihole_docker_network_name }}"
-            ipv4_address: "{{ global.resolver_ip }}"
+          - name: "{{ internal.docker.network_name }}"
+            ipv4_address: "{{ internal.docker.resolver_ip }}"
         ports: >-
           {{
             []
@@ -64,8 +56,8 @@
           FTLCONF_webserver_api_password: "{{ pihole.dashboard.web_password }}"
           FTLCONF_dns_upstreams: "{{ upstream_dns }}"
           FTLCONF_dns_listeningMode: 'ALL'
-          PIHOLE_UID: "{{ pihole_user_id | string }}"
-          PIHOLE_GID: "{{ pihole_group_id | string }}"
+          PIHOLE_UID: "{{ internal.service_user | string }}"
+          PIHOLE_GID: "{{ internal.service_user | string }}"
           FTLCONF_dns_queryLogging: "{{ pihole.logging.enabled | default(pihole_logging_default_enabled) | string }}"
           FTLCONF_database_maxDBdays: "{{ pihole.logging.retention_days | default(pihole_logging_default_retention_days) | string }}"
           FTLCONF_misc_privacylevel: "{{ pihole.logging.privacy_level | default(pihole_logging_default_privacy_level) | string }}"
