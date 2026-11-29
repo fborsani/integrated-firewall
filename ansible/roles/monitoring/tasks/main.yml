@@ -29,30 +29,6 @@
     group: "{{ internal.service_user }}"
     mode: "{{ internal.service_user_perms }}"
 
-- name: Deploy Grafana datasource config
-  ansible.builtin.template:
-    src: prometheus-datasource.yml.j2
-    dest: "{{ monitoring_grafana_provisioning_config_file }}"
-    owner: "{{ internal.service_user }}"
-    group: "{{ internal.service_user }}"
-    mode: "{{ internal.service_user_perms }}"
-
-- name: Deploy Grafana dashboard sources config
-  ansible.builtin.template:
-    src: dashboards.yml.j2
-    dest: "{{ monitoring_grafana_dashboards_config_file }}"
-    owner: "{{ internal.service_user }}"
-    group: "{{ internal.service_user }}"
-    mode: "{{ internal.service_user_perms }}"
-
-- name: Deploy Grafana dashboards
-  ansible.builtin.copy:
-    src: files/
-    dest: "{{ monitoring_grafana_dashboards_definition_folder }}/"
-    owner: "{{ internal.service_user }}"
-    group: "{{ internal.service_user }}"
-    mode: "{{ internal.service_user_perms }}"
-
 - name: Run Prometheus
   community.docker.docker_container:
     name: "{{ monitoring_prometheus_container_name }}"
@@ -118,6 +94,46 @@
       - "--path.rootfs=/host"
     networks:
       - name: "{{ internal.docker.network_name }}"
+
+- name: Deploy Grafana datasource config
+  ansible.builtin.template:
+    src: prometheus-datasource.yml.j2
+    dest: "{{ monitoring_grafana_provisioning_config_file }}"
+    owner: "{{ internal.service_user }}"
+    group: "{{ internal.service_user }}"
+    mode: "{{ internal.service_user_perms }}"
+
+- name: Deploy Grafana dashboard sources config
+  ansible.builtin.template:
+    src: dashboards.yml.j2
+    dest: "{{ monitoring_grafana_dashboards_config_file }}"
+    owner: "{{ internal.service_user }}"
+    group: "{{ internal.service_user }}"
+    mode: "{{ internal.service_user_perms }}"
+
+- name: Check Grafana dashboard files
+  ansible.builtin.find:
+    paths: "{{ monitoring_grafana_dashboards_definition_folder }}"
+    patterns: "*.json"
+    file_type: file
+    recurse: no
+    hidden: yes
+  register: found_dashboards
+
+- name: Remove existing dashboards
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ found_dashboards.files }}"
+  when: found_dashboards.files | length > 0
+
+- name: Deploy Grafana dashboards
+  ansible.builtin.copy:
+    src: files/
+    dest: "{{ monitoring_grafana_dashboards_definition_folder }}/"
+    owner: "{{ internal.service_user }}"
+    group: "{{ internal.service_user }}"
+    mode: "{{ internal.service_user_perms }}"
 
 - name: Run Grafana
   community.docker.docker_container:
