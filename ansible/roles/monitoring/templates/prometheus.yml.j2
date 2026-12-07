@@ -17,3 +17,8 @@ scrape_configs:
     static_configs:
       - targets:
           - {{ monitoring_cadvisor_container_name }}:{{ monitoring_cadvisor_container_port }}
+
+  - job_name: container-status-monitor
+    static_configs:
+      - targets:
+          - {{ monitoring_csm_container_name }}:{{ monitoring_csm_container_port }}

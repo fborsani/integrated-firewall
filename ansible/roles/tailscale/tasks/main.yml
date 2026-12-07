@@ -53,4 +53,12 @@
       TS_HOSTNAME: "{{ tailscale.host_config.hostname }}"
       TS_ACCEPT_DNS: "false"
       TS_EXTRA_ARGS: "{{ tailscale_extra_args | join(' ') }}"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "tailscale status --json | grep -q '\"BackendState\": \"Running\"'"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 

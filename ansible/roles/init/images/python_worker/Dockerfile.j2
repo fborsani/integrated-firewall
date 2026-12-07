@@ -1,5 +1,8 @@
 FROM {{ internal.images.base }}
 
+LABEL maintainer="integrated-firewall"
+LABEL description="Python worker image"
+
 WORKDIR /app
 
 RUN command -v python3 >/dev/null 2>&1 || apk add --no-cache python3

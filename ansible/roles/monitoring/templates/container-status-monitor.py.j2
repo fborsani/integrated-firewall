@@ -1,0 +1,147 @@
+import os
+import time
+import logging
+
+import docker
+from docker.errors import DockerException, NotFound
+from prometheus_client import start_http_server
+from prometheus_client.core import GaugeMetricFamily, REGISTRY
+from datetime import datetime, timezone
+
+PORT = {{ }}
+SCRAPE_INTERVAL = {{ monitoring.scrape_interval }}
+METRICS_PREFIX = {{ }}
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s"
+)
+
+STATUS_VALUES = {
+    "unknown": -2,
+    "failed": -1,
+    "exited": 0,
+    "starting": 1,
+    "running": 2
+}
+
+class DockerStatusCollector:
+
+    def __init__(self):
+        self.client = docker.from_env()
+
+    def collect(self):
+        container_status_metric = GaugeMetricFamily(
+            f"{METRICS_PREFIX}_status",
+            "Docker container status (-2=unknown, -1=failed, 0=exited, 1=starting, 2=running)",
+            labels=["container", "container_id"]
+        )
+
+        container_running_metric = GaugeMetricFamily(
+            f"{METRICS_PREFIX}_running",
+            "1 if the container is running, otherwise 0",
+            labels=["container", "container_id"]
+        )
+
+        container_healthy_metric = GaugeMetricFamily(
+            f"{METRICS_PREFIX}_up_and_running",
+            "1 if the container is running and healthy, otherwise 0",
+            labels=["container", "container_id"]
+        )
+
+        container_uptime_metric = GaugeMetricFamily(
+            f"{METRICS_PREFIX}_uptime_seconds",
+            "Container uptime in seconds",
+            labels=["container", "container_id"]
+        )
+
+        status_count_metric = GaugeMetricFamily(
+            f"{METRICS_PREFIX}_status_count",
+            "Number of containers grouped by status",
+            labels=["status"]
+        )
+
+        docker_daemon_status_metric = GaugeMetricFamily(
+            f"{METRICS_PREFIX}_docker_up",
+            "1 if Docker daemon is accessible, otherwise 0"
+        )
+
+        try:
+            containers = self.client.containers.list(all=True)
+            docker_daemon_status_metric.add_metric([], 1)
+            status_counts = {status: 0 for status in STATUS_VALUES}
+
+            for container in containers:
+                name = container.name
+                container_id = container.id
+                uptime = 0
+
+                try:
+                    container.reload()
+                    state = container.attrs.get("State", {})
+                    
+                    started_at = state.get("StartedAt")
+                    docker_state = state.get("Status", "unknown")
+                    health = state.get("Health", {})
+                    health_status = health.get("Status", "unknown")
+
+                    if docker_state == "running":
+                        status = "starting" if health_status == "starting" else "running"
+                    elif docker_state in ("created", "restarting"):
+                        status = "starting"
+                    elif docker_state == "dead":
+                        status = "failed"
+                    elif docker_state in ("removing", "paused"):
+                        status = "exited"
+                    elif docker_state == "exited":
+                        exit_code = state.get("ExitCode", -1)
+                        oom_killed = state.get("OOMKilled", False)
+                        error = state.get("Error", "")
+                        status = "failed" if exit_code != 0 or oom_killed or error else "exited"
+                    else:
+                        status = "unknown"
+
+                    if docker_state == "running" and started_at:
+                        try:
+                            started = datetime.fromisoformat(started_at.replace("Z", "+00:00"))
+                            uptime = max(0, (datetime.now(timezone.utc) - started).total_seconds())
+                        except (ValueError, TypeError):
+                            logging.warning("Unable to determine start time for container %s (%s)", container_id, name)
+
+                    is_running = docker_state == "running"
+                    is_healthy = (is_running and health_status == "healthy")
+
+                    status_counts[status] += 1
+
+                    container_status_metric.add_metric([name, container_id], STATUS_VALUES[status])
+                    container_running_metric.add_metric([name, container_id], 1 if is_running else 0)
+                    container_healthy_metric.add_metric([name, container_id], 1 if is_healthy else 0)
+                    container_uptime_metric.add_metric([name, container_id], uptime)
+
+                except NotFound:
+                    logging.warning("Container disappeared during scrape: %s (%s)", container_id, name)
+
+                except Exception:
+                    logging.exception("Error inspecting container %s (%s)", container_id, name)
+
+        except DockerException:
+            logging.exception("Unable to communicate with Docker daemon")
+            docker_daemon_status_metric.add_metric([], 0)
+
+        yield container_status_metric
+        yield container_running_metric
+        yield container_healthy_metric
+        yield container_uptime_metric
+        yield status_count_metric
+        yield docker_daemon_status_metric
+
+
+if __name__ == "__main__":
+    REGISTRY.register(DockerStatusCollector())
+
+    start_http_server(PORT)
+
+    logging.info("Server started on port %s. Scraping interval is every %s seconds", PORT, SCRAPE_INTERVAL)
+
+    while True:
+        time.sleep(SCRAPE_INTERVAL)

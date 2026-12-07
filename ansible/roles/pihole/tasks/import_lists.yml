@@ -41,7 +41,7 @@
     - name: Start temporary Pi-hole blacklist server
       community.docker.docker_container:
         name: "{{ pihole_list_server_name }}"
-        image: python:3-alpine
+        image: "{{ python_worker_image_name }}"
         state: started
         restart_policy: "no"
         networks:
