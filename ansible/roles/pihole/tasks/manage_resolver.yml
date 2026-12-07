@@ -32,7 +32,7 @@
         path: /etc/resolv.conf
         attributes: +i
 
-  when: pihole.forward_localhost_traffic
+  when: global.force_internal_dns
   rescue:
     - name: Restore resolv.conf
       ansible.builtin.include_role:
@@ -60,4 +60,4 @@
         path: /etc/resolv.conf
         mode: "0644"
         attributes: -i
-  when: not pihole.forward_localhost_traffic
+  when: not global.force_internal_dns

@@ -36,7 +36,8 @@
     image: "{{ tailscale_image }}:{{ tailscale.version }}"
     state: started
     restart_policy: unless-stopped
-    network_mode: host
+    networks:
+      - name: "{{ internal.docker.network_name }}"
     dns_servers: "{{ [internal.docker.resolver_ip] }}"
     privileged: true
     pull: true
@@ -46,7 +47,7 @@
     devices:
       - "{{ tailscale_tun_interface }}:/dev/net/tun"
     volumes:
-      - "{{ tailscale_work_dir ~ '/lib/tailscale:/var/lib/tailscale' }}"
+      - "{{ tailscale_work_dir }}:/var/lib/tailscale"
     env:
       TS_STATE_DIR: /var/lib/tailscale
       TS_AUTHKEY: "{{ tailscale.auth_key }}"

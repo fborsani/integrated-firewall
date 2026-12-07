@@ -21,8 +21,11 @@
     image: "{{ squid_image }}:{{ squid_proxy.version }}"
     state: started
     restart_policy: unless-stopped
-    network_mode: host
+    networks:
+      - name: "{{ internal.docker.network_name }}"
     dns_servers: "{{ [internal.docker.resolver_ip] }}"
+    ports: 
+      - "{{ squid_proxy.port }}:{{ squid_proxy.port }}"
     pull: true
     volumes:
-      - "{{ squid_conf_file ~ ':/etc/squid/squid.conf' }}"
+      - "{{ squid_conf_file }}:/etc/squid/squid.conf"
