@@ -3,7 +3,7 @@ FROM {{ internal.images.base }}
 LABEL maintainer="integrated-firewall"
 LABEL description="Python worker image"
 
-WORKDIR /app
+WORKDIR {{ internal.python_worker_workdir }}
 
 RUN command -v python3 >/dev/null 2>&1 || apk add --no-cache python3
 RUN command -v pip3 >/dev/null 2>&1 || apk add --no-cache py3-pip
@@ -14,4 +14,4 @@ COPY . .
 
 RUN python3 -m pip install --no-cache-dir -r requirements.txt
 
-CMD ["python3"]
+CMD ["python3", "--version"]

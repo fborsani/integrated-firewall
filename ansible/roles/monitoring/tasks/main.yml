@@ -95,6 +95,29 @@
     networks:
       - name: "{{ internal.docker.network_name }}"
 
+- name: Deploy docker status monitoring script
+  ansible.builtin.template:
+    src: container-status-monitor.py.j2
+    dest: "{{ monitoring_csm_config_file }}"
+    owner: "{{ internal.service_user }}"
+    group: "{{ internal.service_user }}"
+    mode: "{{ internal.service_user_perms }}"
+
+- name: Run container status monitor
+  community.docker.docker_container:
+    name: "{{ monitoring_cadvisor_container_name }}"
+    image: "{{ monitoring_cadvisor_image }}:{{ monitoring.cadvisor_version }}"
+    user: "{{ internal.service_user }}:{{ internal.service_user }}"
+    state: started
+    restart_policy: unless-stopped
+    restart: true
+    published_ports: []
+    command: ["python3", "{{ monitoring_csm_container_script_path }}"]
+    volumes:
+      - "{{ monitoring_csm_config_file }}:{{ monitoring_csm_container_script_path }}:ro"
+    networks:
+      - name: "{{ internal.docker.network_name }}"
+
 - name: Deploy Grafana datasource config
   ansible.builtin.template:
     src: prometheus-datasource.yml.j2

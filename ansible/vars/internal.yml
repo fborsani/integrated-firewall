@@ -13,6 +13,7 @@ internal:
     default_version: "1.0.0"
     work_dir: "{{ internal.etc_folder }}/images"
     python_worker_image_name: "{{ image_namespace }}/python_worker:{{ default_version }}"
+    python_worker_work_dir: "/app"
   python:
     venv: "{{ internal.etc_folder }}/venv"
     requirements_file: "{{ playbook_dir }}/requirements.txt"
