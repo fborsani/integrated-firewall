@@ -18,4 +18,53 @@ internal:
     venv: "{{ internal.etc_folder }}/venv"
     requirements_file: "{{ playbook_dir }}/requirements.txt"
   
+  services:
+    pihole:
+      container_name: "pihole"
+      service_port: 53
+      dashboard_port: 8080
+    dnscrypt:
+      container_name: "dnscrypt"
+      service_port: 5053
+    pihole_local_list_server:
+      container_name: "pihole-list-server"
+      service_port: 80
+    grafana:
+      container_name: "grafana"
+      service_port: 3000
+      dashboard_port: 3000
+    prometheus:
+      container_name: "prometheus"
+      service_port: 9090
+    node_exporter:
+      container_name: "node-exporter"
+      service_port: 9100
+    cadvisor:
+      container_name: "cadvisor"
+      service_port: 8080
+    csm:
+      container_name: "container-status-monitor"
+      service_port: 8080
+
+  dashboard:
+    reverse_proxy:
+      - name: "Pihole"
+        enabled: "{{ global.pihole.enabled }}"
+        icon: "pihole.svg"
+        url: "/pihole/"
+        upstream: "{{ internal.common_services.pihole.container_name }}:{{ internal.common_services.pihole.dashboard_port }}"
+        description: "Pihole dashboard and logs" 
+      - name: "Grafana"
+        enabled: "{{ global.monitoring.enabled }}"
+        icon: "grafana.svg"
+        url: "/grafana/"
+        upstream: "{{ internal.common_services.grafana.container_name }}:{{ internal.common_services.grafana.dashboard_port }}"
+        description: "Monitoring dashboard"
+    external_links:
+      - name: "Github"
+        image: "github.svg"
+        url: ""
+      - name: "Tailscale dashboard"
+        image: "tailscale.svg"
+        url: ""
   

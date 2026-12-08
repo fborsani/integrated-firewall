@@ -28,12 +28,12 @@
 
     - name: Set upstream DNS configuration
       ansible.builtin.set_fact:
-        upstream_dns: "{{ dnscrypt_resolver_ip ~ '#' ~ dnscrypt_resolver_port if pihole.dnscrypt.enabled else (pihole.upstream_dns | join(';')) }}"
+        upstream_dns: "{{ dnscrypt_resolver_ip ~ '#' ~ internal.services.dnscrypt.service_port if pihole.dnscrypt.enabled else (pihole.upstream_dns | join(';')) }}"
         bootstrap_dns: "{{ pihole.upstream_dns }}"
 
     - name: Run Pi-hole container
       community.docker.docker_container:
-        name: "{{ pihole_container_name }}"
+        name: "{{ internal.services.pihole.container_name }}"
         image: "{{ pihole_image }}:{{ pihole.version }}"
         state: started
         restart_policy: unless-stopped
@@ -75,7 +75,7 @@
 
     - name: Clear user-defined domains
       community.docker.docker_container_exec:
-        container: "{{ pihole_container_name }}"
+        container: "{{ internal.services.pihole.container_name }}"
         argv:
           - sh
           - -c
@@ -96,7 +96,7 @@
 
     - name: Load user-defined domains
       community.docker.docker_container_exec:
-        container: "{{ pihole_container_name }}"
+        container: "{{ internal.services.pihole.container_name }}"
         argv: >-
           {{
             ['pihole',

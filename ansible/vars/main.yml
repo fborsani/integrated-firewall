@@ -7,7 +7,11 @@ global:
   file_perms: "755"
   #If set to true the /etc/resolv.conf file is edited to route all localhost traffic to the pihole container including traffic from tailscale,
   #if set to false only the tailscale container is configured while localhost continues to use its own resolvers.
-  force_internal_dns: true
+  force_internal_dns: false
+  dashboard:
+    #Supports both hostname and plain ip address
+    hostname: ""
+    port: 8080
 
 tailscale:
   enabled: true

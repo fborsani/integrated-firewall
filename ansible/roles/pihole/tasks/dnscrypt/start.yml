@@ -16,7 +16,7 @@
 
 - name: Create DNSCrypt container
   community.docker.docker_container:
-    name: "{{ dnscrypt_container_name }}"
+    name: "{{ internal.services.dnscrypt.container_name }}"
     image: "{{ dnscrypt_image_name }}:{{ dnscrypt_image_tag }}"
     state: started
     restart_policy: unless-stopped
@@ -27,12 +27,12 @@
     volumes:
       - "{{ dnscrypt_conf_file }}:/etc/dnscrypt-proxy/dnscrypt-proxy.toml:ro"
     published_ports:
-      - "{{ dnscrypt_resolver_port }}:{{ dnscrypt_resolver_port }}/tcp"
-      - "{{ dnscrypt_resolver_port }}:{{ dnscrypt_resolver_port }}/udp"
+      - "{{ internal.services.dnscrypt.service_port }}:{{ internal.services.dnscrypt.service_port }}/tcp"
+      - "{{ internal.services.dnscrypt.service_port }}:{{ internal.services.dnscrypt.service_port }}/udp"
     healthcheck:
       test:
         - CMD-SHELL
-        - "dig @127.0.0.1 -p {{ dnscrypt_resolver_port }} google.com A +time=3 +tries=1 +short | grep -q ."
+        - "dig @127.0.0.1 -p {{ internal.services.dnscrypt.service_port }} google.com A +time=3 +tries=1 +short | grep -q ."
       interval: 15s
       timeout: 5s
       retries: 3
@@ -40,7 +40,7 @@
 
 - name: Wait for DNSCrypt
   community.docker.docker_container_info:
-    name: "{{ dnscrypt_container_name }}"
+    name: "{{ internal.services.dnscrypt.container_name }}"
   register: dnscrypt_container_info
   until:
     - dnscrypt_container_info.container.State.Status == 'running'

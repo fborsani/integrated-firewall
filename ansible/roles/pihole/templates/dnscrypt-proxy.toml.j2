@@ -1,6 +1,6 @@
 server_names = {{ pihole.dnscrypt.servers.filters.upstream_servers | to_json }}
 
-listen_addresses = ['0.0.0.0:{{ dnscrypt_resolver_port }}']
+listen_addresses = ['0.0.0.0:{{ internal.services.dnscrypt.service_port }}']
 
 max_clients = 250
 

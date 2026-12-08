@@ -40,13 +40,12 @@
 
     - name: Start temporary Pi-hole blacklist server
       community.docker.docker_container:
-        name: "{{ pihole_list_server_name }}"
+        name: "{{ internal.services.pihole_local_list_server.container_name }}"
         image: "{{ python_worker_image_name }}"
         state: started
         restart_policy: "no"
         networks:
           - name: "{{ internal.docker.network_name }}"
-            ipv4_address: "{{ pihole_list_server_ip }}"
         volumes:
           - "{{ pihole_rule_files_staging_folder }}:/srv:ro"
         command:
@@ -60,7 +59,7 @@
 
     - name: Apply SQL script to Pi-hole gravity database
       community.docker.docker_container_exec:
-        container: "{{ pihole_container_name }}"
+        container: "{{ internal.services.pihole.container_name }}"
         argv: 
           - pihole-FTL
           - sqlite3 
@@ -70,7 +69,7 @@
 
     - name: Rebuild Pi-hole gravity database
       community.docker.docker_container_exec:
-        container: "{{ pihole_container_name }}"
+        container: "{{ internal.services.pihole.container_name }}"
         argv: 
           - pihole
           - -g
@@ -79,7 +78,7 @@
   always:
     - name: Stop Pi-hole blacklist server
       community.docker.docker_container:
-        name: "{{ pihole_list_server_name }}"
+        name: "{{ internal.services.pihole_local_list_server.container_name }}"
         state: absent
 
     - name: Remove staging folder

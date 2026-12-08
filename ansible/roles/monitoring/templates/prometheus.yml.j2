@@ -6,19 +6,19 @@ scrape_configs:
   - job_name: prometheus
     static_configs:
       - targets:
-          - {{ monitoring_prometheus_container_name }}:{{ monitoring_prometheus_container_port }}
+          - {{ internal.services.prometheus.service_port }}:{{ internal.services.prometheus.service_port }}
 
   - job_name: node-exporter
     static_configs:
       - targets:
-          - {{ monitoring_node_exporter_container_name }}:{{ monitoring_node_exporter_container_port }}
+          - {{ internal.services.node_exporter.container_name }}:{{ internal.services.node_exporter.service_port }}
 
   - job_name: cadvisor
     static_configs:
       - targets:
-          - {{ monitoring_cadvisor_container_name }}:{{ monitoring_cadvisor_container_port }}
+          - {{ internal.services.cadvisor.container_name }}:{{ internal.services.cadvisor.service_port }}
 
   - job_name: container-status-monitor
     static_configs:
       - targets:
-          - {{ monitoring_csm_container_name }}:{{ monitoring_csm_container_port }}
+          - {{ internal.services.csm.container_name }}:{{ internal.services.csm.service_port }}

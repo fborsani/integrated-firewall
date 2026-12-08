@@ -5,7 +5,7 @@
 
 - name: Stop Pi-hole container
   community.docker.docker_container:
-    name: "{{ pihole_container_name }}"
+    name: "{{ internal.services.pihole.container_name }}"
     state: stopped
     restart_policy: unless-stopped
 

@@ -9,6 +9,6 @@ datasources:
     type: prometheus
     uid: prometheus
     access: proxy
-    url: http://{{ monitoring_prometheus_container_name}}:{{ monitoring_prometheus_container_port }}
+    url: http://{{ internal.services.prometheus.service_port}}:{{ internal.services.prometheus.service_port }}
     isDefault: true
     editable: false

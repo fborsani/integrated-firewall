@@ -31,7 +31,7 @@
 
 - name: Run Prometheus
   community.docker.docker_container:
-    name: "{{ monitoring_prometheus_container_name }}"
+    name: "{{ internal.services.prometheus.service_port }}"
     image: "{{ monitoring_prometheus_image }}:{{ monitoring.prometheus_version }}"
     user: "{{ internal.service_user }}:{{ internal.service_user }}"
     state: started
@@ -54,7 +54,7 @@
 
 - name: Wait for Prometheus
   community.docker.docker_container_info:
-    name: "{{ monitoring_prometheus_container_name }}"
+    name: "{{ internal.services.prometheus.service_port }}"
   register: prometheus_container_info
   until:
     - prometheus_container_info.container.State.Status == 'running'
@@ -64,7 +64,7 @@
 
 - name: Run cAdvisor
   community.docker.docker_container:
-    name: "{{ monitoring_cadvisor_container_name }}"
+    name: "{{ internal.services.cadvisor.container_name }}"
     image: "{{ monitoring_cadvisor_image }}:{{ monitoring.cadvisor_version }}"
     state: started
     restart_policy: unless-stopped
@@ -83,7 +83,7 @@
 
 - name: Run Node Exporter
   community.docker.docker_container:
-    name: "{{ monitoring_node_exporter_container_name }}"
+    name: "{{ internal.services.node_exporter.container_name }}"
     image: "{{ monitoring_node_exporter_image }}:{{ monitoring.node_exporter_version }}"
     state: started
     restart_policy: unless-stopped
@@ -105,7 +105,7 @@
 
 - name: Run container status monitor
   community.docker.docker_container:
-    name: "{{ monitoring_cadvisor_container_name }}"
+    name: "{{ internal.services.cadvisor.container_name }}"
     image: "{{ monitoring_cadvisor_image }}:{{ monitoring.cadvisor_version }}"
     user: "{{ internal.service_user }}:{{ internal.service_user }}"
     state: started
@@ -160,14 +160,14 @@
 
 - name: Run Grafana
   community.docker.docker_container:
-    name: "{{ monitoring_grafana_container_name }}"
+    name: "{{ internal.services.grafana.container_name }}"
     image: "{{ monitoring_grafana_image }}:{{ monitoring.grafana_version }}"
     user: "{{ internal.service_user }}:{{ internal.service_user }}"
     state: started
     restart_policy: unless-stopped
     restart: true
     ports:
-      - "{{ monitoring.dashboard_port }}:{{ monitoring_grafana_container_port }}"
+      - "{{ monitoring.dashboard_port }}:{{ internal.services.grafana.dashboard_port }}"
     env:
       GF_SECURITY_ADMIN_USER: "{{ monitoring.dashboard_user }}"
       GF_SECURITY_ADMIN_PASSWORD: "{{ monitoring.dashboard_password }}"

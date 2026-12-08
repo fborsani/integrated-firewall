@@ -1,5 +1,5 @@
 - name: Stop DNSCrypt container
   community.docker.docker_container:
-    name: "{{ dnscrypt_container_name }}"
+    name: "{{ internal.services.dnscrypt.container_name }}"
     state: stopped
     restart_policy: unless-stopped
