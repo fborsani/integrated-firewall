@@ -1,0 +1,14 @@
+FROM {{ internal.images.base }}
+
+RUN apk add --no-cache nginx
+
+RUN mkdir -p /run/nginx \
+    /usr/share/nginx/html/icons
+
+COPY index.html /usr/share/nginx/html/index.html
+COPY nginx.conf /etc/nginx/http.d/default.conf
+COPY icons/ /usr/share/nginx/html/icons/
+
+EXPOSE {{ global.dashboard.port }}
+
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,0 +1,38 @@
+server {
+    listen {{ global.dashboard.port }};
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Main portal
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # Local dashboards
+    {% for dashboard in dashboards %}
+    {% if dashboard.enabled | bool %}
+
+    location = {{ dashboard.url | regex_replace('/$', '') }} {
+        return 301 {{ dashboard.url }};
+    }
+
+    location {{ dashboard.url }} {
+        proxy_pass http://{{ dashboard.upstream }}/;
+
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Prefix {{ dashboard.url | regex_replace('/$', '') }};
+
+        proxy_buffering off;
+        proxy_redirect off;
+    }
+
+    {% endif %}
+    {% endfor %}
+}
