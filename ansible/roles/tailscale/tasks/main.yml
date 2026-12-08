@@ -39,7 +39,6 @@
     networks:
       - name: "{{ internal.docker.network_name }}"
     dns_servers: "{{ [internal.docker.resolver_ip] }}"
-    privileged: true
     pull: true
     capabilities:
       - NET_ADMIN
@@ -48,10 +47,15 @@
       - "{{ tailscale_tun_interface }}:/dev/net/tun"
     volumes:
       - "{{ tailscale_work_dir }}:/var/lib/tailscale"
+    sysctls:
+      net.ipv4.ip_forward: "1"
+      net.ipv6.conf.all.forwarding: "1"
     env:
       TS_STATE_DIR: /var/lib/tailscale
       TS_AUTHKEY: "{{ tailscale.auth_key }}"
+      TS_ROUTES: "{{ tailscale.local_network_cidr }}"
       TS_HOSTNAME: "{{ tailscale.host_config.hostname }}"
       TS_ACCEPT_DNS: "false"
       TS_EXTRA_ARGS: "{{ tailscale_extra_args | join(' ') }}"
+      TS_USERSPACE: "false"
 
