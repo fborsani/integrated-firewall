@@ -18,6 +18,7 @@ tailscale:
   version: "latest"
   shields_up: false
   auth_key: ""  #your tailscale API key
+  local_network_cidr: "192.168.1.0/24"
   host_config:
     hostname: "home-exit"
     accept_routes: true
@@ -111,7 +112,7 @@ nftables:
   user_defined_banned_ips:
     ipv4: []
     ipv6: []
-  
+
 monitoring:
   enabled: true
   dashboard_port: 8085
