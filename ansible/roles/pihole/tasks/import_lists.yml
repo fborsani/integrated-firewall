@@ -40,8 +40,8 @@
 
     - name: Start temporary Pi-hole blacklist server
       community.docker.docker_container:
-        name: "{{ internal.services.pihole_local_list_server.container_name }}"
-        image: "{{ python_worker_image_name }}"
+        name: "{{ pihole_local_list_server_container_name }}"
+        image: "{{ internal.images.worker.image_name }}"
         state: started
         restart_policy: "no"
         networks:
@@ -52,7 +52,7 @@
           - python3
           - -m
           - http.server
-          - "{{ pihole_list_server_port | string }}"
+          - "{{ pihole_local_list_server_port | string }}"
           - --directory
           - /srv
       when: (pihole.blacklists.local | default([]) | length > 0) or (pihole.whitelists.local | default([]) | length > 0)
@@ -78,7 +78,7 @@
   always:
     - name: Stop Pi-hole blacklist server
       community.docker.docker_container:
-        name: "{{ internal.services.pihole_local_list_server.container_name }}"
+        name: "{{ pihole_local_list_server_container_name }}"
         state: absent
 
     - name: Remove staging folder

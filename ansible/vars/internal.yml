@@ -12,8 +12,9 @@ internal:
     image_namespace: "integrated-firewall"
     default_version: "1.0.0"
     work_dir: "{{ internal.etc_folder }}/images"
-    python_worker_image_name: "{{ image_namespace }}/python_worker:{{ default_version }}"
-    python_worker_work_dir: "/app"
+    worker:
+      image_name: "{{ internal.images.image_namespace }}/python_worker:{{ internal.images.default_version }}"
+      work_dir: "/app"
   python:
     venv: "{{ internal.etc_folder }}/venv"
     requirements_file: "{{ playbook_dir }}/requirements.txt"
@@ -22,7 +23,7 @@ internal:
     pihole:
       container_name: "pihole"
       service_port: 53
-      dashboard_port: 8080
+      dashboard_port: 80
     dnscrypt:
       container_name: "dnscrypt"
       service_port: 5053
@@ -47,24 +48,30 @@ internal:
       service_port: 8080
 
   dashboard:
-    reverse_proxy:
+    title: "Integrated firewall admin tools"
+    image_name: "{{ internal.images.image_namespace }}/admin_server:{{ internal.images.default_version }}"
+    container_name: "admin_server"
+    proxy_targets:
       - name: "Pihole"
-        enabled: "{{ global.pihole.enabled }}"
-        icon: "pihole.svg"
+        enabled: "{{ pihole.enabled }}"
+        image: "pihole.svg"
         url: "/pihole/"
-        upstream: "{{ internal.common_services.pihole.container_name }}:{{ internal.common_services.pihole.dashboard_port }}"
+        upstream: "http://{{ internal.services.pihole.container_name }}:{{ internal.services.pihole.dashboard_port }}/"
         description: "Pihole dashboard and logs" 
       - name: "Grafana"
-        enabled: "{{ global.monitoring.enabled }}"
-        icon: "grafana.svg"
+        enabled: "{{ monitoring.enabled }}"
+        image: "grafana.svg"
         url: "/grafana/"
-        upstream: "{{ internal.common_services.grafana.container_name }}:{{ internal.common_services.grafana.dashboard_port }}"
+        upstream: "http://{{ internal.services.grafana.container_name }}:{{ internal.services.grafana.dashboard_port }}"
         description: "Monitoring dashboard"
     external_links:
       - name: "Github"
         image: "github.svg"
-        url: ""
+        url: "https://github.com/fborsani/integrated-firewall"
+        enabled: true
       - name: "Tailscale dashboard"
         image: "tailscale.svg"
-        url: ""
+        style: "background-color: white"
+        url: "https://console.tailscale.com/admin/"
+        enabled: "{{ tailscale.enabled }}"
   

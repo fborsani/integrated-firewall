@@ -11,7 +11,7 @@ global:
   dashboard:
     #Supports both hostname and plain ip address
     hostname: ""
-    port: 8080
+    port: 8088
 
 tailscale:
   enabled: true
@@ -42,8 +42,7 @@ pihole:
   expose_resolver: false
   always_reload_lists: true
   dashboard:
-    enabled: false
-    port: 8080
+    enabled: true
     web_password: ""
   logging:
     enabled: true
@@ -115,7 +114,6 @@ nftables:
 
 monitoring:
   enabled: true
-  dashboard_port: 8085
   dashboard_user: admin
   dashboard_password: ""
   scrape_interval: 15s

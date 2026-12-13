@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Infrastructure Portal</title>
+    <title>{{ internal.dashboard.title }}</title>
 
     <style>
         * {
@@ -12,10 +12,21 @@
 
         body {
             margin: 0;
-            padding: 40px;
+            padding: 40px 20px;
             font-family: Arial, Helvetica, sans-serif;
             background: #111827;
             color: #f9fafb;
+        }
+
+        .main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px;
+            background: #0e1521;
+            border: 1px solid #374151;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
         }
 
         h1 {
@@ -101,6 +112,10 @@
 
         @media (max-width: 600px) {
             body {
+                padding: 15px;
+            }
+
+            .main {
                 padding: 20px;
             }
 
@@ -112,53 +127,37 @@
 </head>
 
 <body>
+    <div class="main">
+        <h1>{{ internal.dashboard.title }}</h1>
 
-<h1>Infrastructure Portal</h1>
+        <h2>Dashboards and tools</h2>
 
-<h2>Local Dashboards</h2>
+        <div class="services">
+            {% for dashboard in internal.dashboard.proxy_targets %}
+            {% if dashboard.enabled | bool %}
+            <a class="service" href="{{ dashboard.url }}">
+                <img src="/icons/{{ dashboard.image }}" alt="{{ dashboard.name }}" {% if dashboard.style is defined %}style="{{ dashboard.style }}"{% endif %}>
+                <span>{{ dashboard.name }}</span>
+            </a>
+            {% endif %}
+            {% endfor %}
+        </div>
 
-<div class="services">
-    {% for dashboard in dashboards %}
-    {% if dashboard.enabled | bool %}
-    <a class="service" href="{{ dashboard.url }}">
-        <img src="/icons/{{ dashboard.icon }}"
-             alt="{{ dashboard.name }}">
-        <span>{{ dashboard.name }}</span>
-    </a>
-    {% endif %}
-    {% endfor %}
-</div>
+        <h2>External Resources</h2>
 
-<h2>External Resources</h2>
-
-<div class="services">
-    {% for link in external_links %}
-    <a class="service"
-       href="{{ link.url }}"
-       target="_blank"
-       rel="noopener noreferrer">
-        <img src="/icons/{{ link.icon }}"
-             alt="{{ link.name }}">
-        <span>{{ link.name }}</span>
-    </a>
-    {% endfor %}
-</div>
-
-<h2>Infrastructure Modules</h2>
-
-<div class="modules">
-    {% for module in modules %}
-    <div class="module">
-        <span>{{ module.name }}</span>
-
-        {% if module.enabled | bool %}
-        <span class="enabled">Enabled</span>
-        {% else %}
-        <span class="disabled">Disabled</span>
-        {% endif %}
+        <div class="services">
+            {% for link in internal.dashboard.external_links %}
+            {% if link.enabled %}
+            <a class="service"
+            href="{{ link.url }}"
+            target="_blank"
+            rel="noopener noreferrer">
+                <img src="/icons/{{ link.image }}" alt="{{ link.name }}" {% if link.style is defined %}style="{{ link.style }}"{% endif %}>
+                <span>{{ link.name }}</span>
+            </a>
+            {% endif %}
+            {% endfor %}
+        </div>
     </div>
-    {% endfor %}
-</div>
-
 </body>
 </html>

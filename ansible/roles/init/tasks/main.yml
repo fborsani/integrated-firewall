@@ -64,3 +64,15 @@
       loop: "{{ docker_images.files | map(attribute='path') | map('dirname') | map('basename') | list }}"
       loop_control:
         loop_var: image_name
+
+- name: Start admin server
+  community.docker.docker_container:
+    name: "{{ internal.dashboard.container_name }}"
+    image: "{{ internal.dashboard.image_name }}"
+    state: started
+    recreate: true
+    restart_policy: unless-stopped
+    networks:
+      - name: "{{ internal.docker.network_name }}"
+    ports: 
+      - "{{ global.dashboard.port}}:{{ global.dashboard.port }}"

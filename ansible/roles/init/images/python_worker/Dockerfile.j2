@@ -3,7 +3,7 @@ FROM {{ internal.images.base }}
 LABEL maintainer="integrated-firewall"
 LABEL description="Python worker image"
 
-WORKDIR {{ internal.python_worker_workdir }}
+WORKDIR {{ internal.images.worker.work_dir }}
 
 RUN command -v python3 >/dev/null 2>&1 || apk add --no-cache python3
 RUN command -v pip3 >/dev/null 2>&1 || apk add --no-cache py3-pip

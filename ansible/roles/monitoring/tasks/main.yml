@@ -31,7 +31,7 @@
 
 - name: Run Prometheus
   community.docker.docker_container:
-    name: "{{ internal.services.prometheus.service_port }}"
+    name: "{{ internal.services.prometheus.container_name }}"
     image: "{{ monitoring_prometheus_image }}:{{ monitoring.prometheus_version }}"
     user: "{{ internal.service_user }}:{{ internal.service_user }}"
     state: started
@@ -54,7 +54,7 @@
 
 - name: Wait for Prometheus
   community.docker.docker_container_info:
-    name: "{{ internal.services.prometheus.service_port }}"
+    name: "{{ internal.services.prometheus.container_name }}"
   register: prometheus_container_info
   until:
     - prometheus_container_info.container.State.Status == 'running'
@@ -105,8 +105,8 @@
 
 - name: Run container status monitor
   community.docker.docker_container:
-    name: "{{ internal.services.cadvisor.container_name }}"
-    image: "{{ monitoring_cadvisor_image }}:{{ monitoring.cadvisor_version }}"
+    name: "{{ internal.services.csm.container_name }}"
+    image: "{{ monitoring_csm_image }}"
     user: "{{ internal.service_user }}:{{ internal.service_user }}"
     state: started
     restart_policy: unless-stopped
@@ -166,12 +166,13 @@
     state: started
     restart_policy: unless-stopped
     restart: true
-    ports:
-      - "{{ monitoring.dashboard_port }}:{{ internal.services.grafana.dashboard_port }}"
     env:
       GF_SECURITY_ADMIN_USER: "{{ monitoring.dashboard_user }}"
       GF_SECURITY_ADMIN_PASSWORD: "{{ monitoring.dashboard_password }}"
       GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_DOMAIN: "{{ global.dashboard.hostname }}"
+      GF_SERVER_ROOT_URL: "http://{{ global.dashboard.hostname }}/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
     volumes:
       - "{{ monitoring_grafana_data_folder }}:/var/lib/grafana"
       - "{{ monitoring_grafana_provisioning_folder }}:/etc/grafana/provisioning:ro"

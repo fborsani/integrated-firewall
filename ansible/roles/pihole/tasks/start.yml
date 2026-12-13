@@ -45,7 +45,6 @@
           {{
             []
             + (["53:53/tcp", "53:53/udp"] if (pihole.expose_resolver | default(false)) else [])
-            + ([pihole.dashboard.port ~ ":80/tcp"] if pihole.dashboard.enabled | default(false) else [])
           }}
         volumes:
           - "{{ pihole_work_dir }}/etc-pihole:/etc/pihole"
@@ -61,6 +60,7 @@
           FTLCONF_dns_queryLogging: "{{ pihole.logging.enabled | default(pihole_logging_default_enabled) | string }}"
           FTLCONF_database_maxDBdays: "{{ pihole.logging.retention_days | default(pihole_logging_default_retention_days) | string }}"
           FTLCONF_misc_privacylevel: "{{ pihole.logging.privacy_level | default(pihole_logging_default_privacy_level) | string }}"
+          FTLCONF_webserver_paths_prefix: "/pihole"
         capabilities:
           - NET_ADMIN
 
