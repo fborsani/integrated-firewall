@@ -9,7 +9,7 @@ from prometheus_client.core import GaugeMetricFamily, REGISTRY
 from datetime import datetime, timezone
 
 PORT = {{ internal.services.csm.service_port }}
-SCRAPE_INTERVAL = "15"  #TODO: force scrape interval to be set in seconds only
+SCRAPE_INTERVAL = 15  #TODO: force scrape interval to be set in seconds only
 METRICS_PREFIX = "{{ monitoring_csm_metrics_prefix }}"
 
 logging.basicConfig(

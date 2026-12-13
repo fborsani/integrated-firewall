@@ -50,7 +50,7 @@ internal:
   dashboard:
     title: "Integrated firewall admin tools"
     image_name: "{{ internal.images.image_namespace }}/admin_server:{{ internal.images.default_version }}"
-    container_name: "admin_server"
+    container_name: "admin-server"
     proxy_targets:
       - name: "Pihole"
         enabled: "{{ pihole.enabled }}"

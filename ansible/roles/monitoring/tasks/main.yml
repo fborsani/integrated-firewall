@@ -103,11 +103,32 @@
     group: "{{ internal.service_user }}"
     mode: "{{ internal.service_user_perms }}"
 
+- name: Get Docker group
+  ansible.builtin.getent:
+    database: group
+    key: docker
+
+- name: Store Docker GID
+  ansible.builtin.set_fact:
+    docker_gid: "{{ ansible_facts.getent_group.docker[1] | int }}"
+
+- name: Validate docker GID
+  ansible.builtin.assert:
+    that:
+      - docker_gid is defined
+      - docker_gid | int > 0
+    fail_msg: > 
+      Unable to retrieve Docker group ID.
+      Make sure that docker is installed correctly, a group called 'docker' is expected to exist
+
 - name: Run container status monitor
   community.docker.docker_container:
     name: "{{ internal.services.csm.container_name }}"
     image: "{{ monitoring_csm_image }}"
-    user: "{{ internal.service_user }}:{{ internal.service_user }}"
+    user: "{{ internal.service_user }}"
+    groups:
+      - "{{ internal.service_user }}"
+      - "{{ docker_gid }}"
     state: started
     restart_policy: unless-stopped
     restart: true
@@ -115,6 +136,7 @@
     command: ["python3", "{{ monitoring_csm_container_script_path }}"]
     volumes:
       - "{{ monitoring_csm_config_file }}:{{ monitoring_csm_container_script_path }}:ro"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
     networks:
       - name: "{{ internal.docker.network_name }}"
 
