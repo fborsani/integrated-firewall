@@ -56,6 +56,7 @@ internal:
         enabled: "{{ pihole.enabled }}"
         image: "pihole.svg"
         url: "/pihole/"
+        dest_url: "/pihole/admin"
         upstream: "http://{{ internal.services.pihole.container_name }}:{{ internal.services.pihole.dashboard_port }}/"
         description: "Pihole dashboard and logs" 
       - name: "Grafana"

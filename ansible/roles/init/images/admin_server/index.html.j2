@@ -135,7 +135,7 @@
         <div class="services">
             {% for dashboard in internal.dashboard.proxy_targets %}
             {% if dashboard.enabled | bool %}
-            <a class="service" href="{{ dashboard.url }}">
+            <a class="service" href="{{ dashboard.url | regex_replace('/$', '') }}">
                 <img src="/icons/{{ dashboard.image }}" alt="{{ dashboard.name }}" {% if dashboard.style is defined %}style="{{ dashboard.style }}"{% endif %}>
                 <span>{{ dashboard.name }}</span>
             </a>

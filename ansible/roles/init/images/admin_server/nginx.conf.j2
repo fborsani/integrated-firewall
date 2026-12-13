@@ -19,7 +19,7 @@ server {
     {% if dashboard.enabled | bool %}
 
     location = {{ dashboard.url | regex_replace('/$', '') }} {
-        return 301 {{ dashboard.url }};
+        return 301 {% if dashboard.dest_url is defined %}{{ dashboard.dest_url }}{% else %}{{ dashboard.url }}{% endif %};
     }
 
     location {{ dashboard.url }} {
