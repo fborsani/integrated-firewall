@@ -1,0 +1,20 @@
+- name: Reload admin page
+  hosts: localhost
+  connection: local
+  become: true
+
+  vars_files:
+    - ../vars/main.yml
+    - ../vars/internal.yml
+
+  vars:
+    admin_server_image_folder: "admin_server"
+
+  tasks:
+  - name: Rebuild admin server image
+    ansible.builtin.include_role:
+      name: utils
+      tasks_from: build_docker_image
+    vars:
+      image_name: "{{ admin_server_image_folder }}"
+      image_path: "{{ playbook_dir }}/../roles/images/{{ admin_server_image_folder }}"

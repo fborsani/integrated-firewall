@@ -1,5 +1,5 @@
 internal:
-  etc_folder: "{{ global.work_dir }}/reqs"
+  etc_folder: "{{ global.work_dir }}/etc"
   service_user: "2500"
   service_user_perms: "0750"
   docker:

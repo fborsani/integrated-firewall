@@ -1,0 +1,19 @@
+- name: Nftables - reload blocklists
+  hosts: localhost
+  connection: local
+  become: true
+
+  vars_files:
+    - ../vars/main.yml
+    - ../vars/internal.yml
+
+  tasks:
+  - name: Generate rules files
+    ansible.builtin.include_role:
+      name: nftables
+      tasks_from: generate_blocklists
+
+  - name: Restart nftables service
+    ansible.builtin.include_role:
+      name: nftables
+      tasks_from: reload_configuration

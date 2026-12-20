@@ -7,6 +7,7 @@
 # - mode: <backup|restore|delete>
 # Outputs:
 # - backup_path: path to generated backup
+
 ---
 - name: Get backup file path
   ansible.builtin.set_fact:

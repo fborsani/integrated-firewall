@@ -59,11 +59,14 @@
       register: docker_images
 
     - name: Build Docker images
-      ansible.builtin.include_tasks:
-        file: build_docker_image.yml
+      ansible.builtin.include_role:
+        name: utils
+        tasks_from: build_docker_image
       loop: "{{ docker_images.files | map(attribute='path') | map('dirname') | map('basename') | list }}"
       loop_control:
-        loop_var: image_name
+        loop_var: image
+        image_name: "{{ image }}"
+        image_path: "{{ role_path }}/images/{{ image_name }}"
 
 - name: Start admin server
   community.docker.docker_container:

@@ -1,6 +1,16 @@
+# Build a docker image from the specified folder.
+# Will retrieve files from the image_path folder, copy all files and resolved templates to a temp work dir and build the image.
+# Work folder is removed after build step
+# Inputs:
+# - image_name: name of the image
+# - image_path: path to image context folder
+# Outputs:
+# None
+
+---
 - name: Prepare and build {{ image_name }}
   vars:
-    docker_context_dir: "{{ role_path }}/images/{{ image_name }}"
+    docker_context_dir: "{{ image_path }}"
     docker_build_dir: "{{ internal.etc_folder }}/{{ image_name }}"
   block:
     - name: "{{ image_name }} - Create image directory"

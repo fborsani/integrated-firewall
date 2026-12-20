@@ -1,4 +1,4 @@
-- name: Requirements setup for integrated firewall
+- name: Initial setup for integrated firewall
   hosts: localhost
   connection: local
   become: true

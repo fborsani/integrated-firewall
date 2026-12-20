@@ -1,0 +1,33 @@
+#the variable is used in the template blacklist.nft.j2
+- name: Check if generated blacklist is present
+  stat:
+    path: "{{ nftables_generated_list_file }}"
+  register: generated_rule_file
+
+- name: Deploy blacklist nftables rule
+  ansible.builtin.template:
+    src: blacklist.nft.j2
+    dest: "{{ nftables_global_rules_file }}"
+    owner: "{{ global.file_owner }}"
+    group: "{{ global.file_group }}"
+    mode: "0644"
+    validate: 'nft -c -f %s'
+
+- name: Flush current configuration
+  ansible.builtin.shell: "/usr/sbin/nft delete table inet {{ item }} 2>/dev/null || true"
+  args:
+    executable: /bin/sh
+  loop:
+    - "{{ nftables_blocklist_table }}"
+    - "{{ nftables_dns_rule_table }}"
+
+- name: Import table
+  ansible.builtin.shell: "/usr/sbin/nft -f {{ nftables_global_rules_file }}"
+  args:
+    executable: /bin/sh
+
+- name: Reload nftables service
+  ansible.builtin.systemd:
+    name: "{{ nftables_service_name }}"
+    enabled: true
+    state: reloaded

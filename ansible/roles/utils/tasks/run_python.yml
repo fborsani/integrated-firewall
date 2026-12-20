@@ -5,6 +5,8 @@
 # - output_var: Name of variable to use to store the script output
 # - print_output: <true/false> Print script output (default: false)
 # - no_log: Hide task output in Ansible logs (default: false)
+# Outputs:
+# if no_log is true None, otherwise a variable called as specified by output_var containing the result of the script
 
 ---
 - name: Run script

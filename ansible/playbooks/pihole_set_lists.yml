@@ -1,0 +1,14 @@
+- name: Pihole - reload blocklists
+  hosts: localhost
+  connection: local
+  become: true
+
+  vars_files:
+    - ../vars/main.yml
+    - ../vars/internal.yml
+
+  tasks:
+  - name: Reload pihole lists
+    ansible.builtin.include_role:
+      name: pihole
+      tasks_from: import_lists

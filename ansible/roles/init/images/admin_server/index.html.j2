@@ -1,3 +1,13 @@
+{%- macro bool_render(value) -%}
+    {%- set classname = "enabled" if value | bool else "disabled" -%}
+    {%- set value_str = "Enabled" if value | bool else "Disabled" -%}
+    <td class="{{ classname }}">{{ value_str }}</td>
+{%- endmacro %}
+
+{%- macro print_conditional(value, condition) -%}
+    <td>{{ value if condition else "-" }}</td>
+{%- endmacro %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -82,21 +92,46 @@
             text-align: center;
         }
 
-        .modules {
-            max-width: 600px;
+        .infrastructure {
+            width: 100%;
+            border-collapse: collapse;
             background: #1f2937;
+            border: 1px solid #374151;
             border-radius: 12px;
-            padding: 15px 20px;
+            overflow: hidden;
         }
+		
+		.infrastructure-container {
+			max-width: 750px;
+			width: 100%;
+			margin: 0 auto;
+		}
 
-        .module {
-            display: flex;
-            justify-content: space-between;
-            padding: 12px 0;
+        .infrastructure td {
+            padding: 14px 20px;
             border-bottom: 1px solid #374151;
         }
 
-        .module:last-child {
+        .infrastructure td:first-child {
+            width: 50%;
+            color: #d1d5db;
+        }
+
+        .infrastructure td:last-child {
+            text-align: right;
+        }
+
+        .infrastructure .section-header td {
+            background: #273449;
+            color: #60a5fa;
+            font-weight: bold;
+            font-size: 15px;
+            text-align: left;
+            padding: 15px 20px;
+            border-bottom: 1px solid #4b5563;
+        }
+
+        .infrastructure tr:last-child td {
             border-bottom: none;
         }
 
@@ -121,6 +156,10 @@
 
             .services {
                 grid-template-columns: repeat(2, 1fr);
+            }
+
+            .infrastructure td {
+                padding: 12px 10px;
             }
         }
     </style>
@@ -157,6 +196,113 @@
             </a>
             {% endif %}
             {% endfor %}
+        </div>
+
+
+        <h2>Infrastructure Information</h2>
+
+        <div class="infrastructure-container">
+            <table class="infrastructure">
+                <tbody>
+                    <tr class="section-header">
+                        <td colspan="2">Deployment</td>
+                    </tr>
+                    <tr>
+                        <td>Last deployment (UTC)</td>
+                        <td>{{ now(utc=true, fmt='%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                    <tr>
+                        <td>Last deployment (host time)</td>
+                        <td>{{ now(utc=false, fmt='%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                    <tr>
+                        <td>Version</td>
+                        <td>TODO</td>
+                    </tr>
+
+                    <tr class="section-header">
+                        <td colspan="2">External Access</td>
+                    </tr>
+                    <tr>
+                        <td>Tailscale</td>
+                        {{ bool_render(tailscale.enabled) }}
+                    </tr>
+                    <tr>
+                        <td>Tailscale version</td>
+                        <td>{{ tailscale.version }}</td>
+                    </tr>
+                    <tr>
+                        <td>Tailscale exit node name</td>
+                        {{ print_conditional( tailscale.host_config.hostname, tailscale.enabled) }}
+                    </tr>
+                    <tr>
+                        <td>Local proxy service</td>
+                        {{ bool_render(squid_proxy.enabled) }}
+                    </tr>
+                    <tr>
+                        <td>Proxy version</td>
+                        <td>{{ squid_proxy.version }}</td>
+                    </tr>
+                    <tr>
+                        <td>Proxy address</td>
+                        {{ print_conditional(global.dashboard.hostname ~ ':' ~ squid_proxy.port, squid_proxy.enabled) }}
+                    </tr>
+                    <tr>
+                        <td>Proxy allowed CIDR block</td>
+                        <td>{{ squid_proxy.security.allowed_cidr if squid_proxy.security.restrict_cidr else 'Any' }}</td>
+                    </tr>
+
+                    <tr class="section-header">
+                        <td colspan="2">Resolver</td>
+                    </tr>
+                    <tr>
+                        <td>Pi-hole</td>
+                        {{ bool_render(pihole.enabled) }}
+                    </tr>
+                    <tr>
+                        <td>Pi-hole version</td>
+                        <td>{{ pihole.version }}</td>
+                    </tr>
+                    <tr>
+                        <td>DNSCrypt</td>
+                        {{ bool_render(pihole.dnscrypt.enabled) }}
+                    </tr>
+                    <tr>
+                        <td>Exposed local DNS server</td>
+                        {{ bool_render(pihole.expose_resolver) }}
+                    </tr>
+                    <tr>
+                        <td>Local network DNS server address</td>
+                        {{ print_conditional(global.dashboard.hostname ~ ':53', pihole.expose_resolver) }}
+                    </tr>
+                    <tr>
+                        <td>Override host resolver</td>
+                        {{ bool_render(pihole.forward_localhost_traffic) }}
+                    </tr>
+                    <tr>
+                        <td>Internal resolver address</td>
+                        <td>{{ internal.docker.resolver_ip }}</td>
+                    </tr>
+                    <tr class="section-header">
+                        <td colspan="2">Firewall</td>
+                    </tr>
+                    <tr>
+                        <td>nftables</td>
+                        {{ bool_render(nftables.enabled) }}
+                    </tr>
+                    <tr>
+                        <td>Host DNS filtering</td>
+                        {{ bool_render(global.force_internal_dns) }}
+                    </tr>
+                    <tr class="section-header">
+                        <td colspan="2">Monitoring</td>
+                    </tr>
+                    <tr>
+                        <td>Prometheus + Grafana</td>
+                        {{ bool_render(monitoring.enabled) }} 
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </body>
