@@ -11,7 +11,6 @@ internal:
     base: alpine:3.24
     image_namespace: "integrated-firewall"
     default_version: "1.0.0"
-    work_dir: "{{ internal.etc_folder }}/images"
     worker:
       image_name: "{{ internal.images.image_namespace }}/python_worker:{{ internal.images.default_version }}"
       work_dir: "/app"

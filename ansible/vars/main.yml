@@ -1,7 +1,8 @@
 global:
+  #Supports both hostname and plain ip address
+  hostname: ""
   timezone: Europe/Rome
   work_dir: "/opt/integrated-firewall"
-  python_venv: ""
   file_owner: "root"
   file_group: "root"
   file_perms: "755"
@@ -9,8 +10,7 @@ global:
   #if set to false only the tailscale container is configured while localhost continues to use its own resolvers.
   force_internal_dns: false
   dashboard:
-    #Supports both hostname and plain ip address
-    hostname: ""
+    enabled: true
     port: 8088
 
 tailscale:
@@ -35,6 +35,16 @@ squid_proxy:
     allowed_cidr: 192.168.0.1/24
     allowed_http_ports: []
     allowed_https_ports: []
+
+openvpn:
+  enabled: true
+  always_reload_certs: false
+  port: "1194"
+  proto: "udp"
+  network: "10.8.0.0"
+  mask: "255.255.255.0"
+  default_client: "default"
+  additional_clients: []
 
 pihole:
   enabled: true

@@ -1,0 +1,56 @@
+FROM {{ internal.images.base }}
+
+LABEL maintainer="integrated-firewall"
+LABEL description="Openvpn server with certificate generation"
+
+ARG EASYRSA_VERSION="{{ openvpn_easyrsa_version }}"
+ARG EASYRSA_DIR="{{ openvpn_container_easyrsa_work_dir }}"
+ARG EASYRSA_PKI="{{ openvpn_container_easyrsa_work_dir }}/pki"
+ARG TMP_EASYRSA_ARCHIVE="/tmp/easyrsa.tgz"
+ARG CONF_DIR="{{ openvpn_container_config_folder }}"
+ARG DATA_DIR="{{ openvpn_container_volume_folder }}"
+ARG CERTS_DIR="{{ openvpn_container_certs_folder }}"
+ARG SCRIPT_DIR="{{ openvpn_container_scripts_folder }}"
+ARG VPN_PORT="{{ openvpn.port }}"
+ARG VPN_PROTO="{{ openvpn.proto }}"
+ARG SERVER_NAME="{{ openvpn_server_name }}"
+ARG SERVER_KEY_DIR="{{ openvpn_container_server_key_folder }}"
+
+RUN apk add --no-cache \
+    openvpn \
+    openssl \
+    iptables \
+    iproute2 \
+    curl \
+    tar \
+    bash
+
+ENV EASYRSA="${EASYRSA_DIR}/easyrsa"
+ENV EASYRSA_PKI="${EASYRSA_PKI}"
+ENV SERVER_CONF="{{ openvpn_container_conf_file }}"
+ENV CERTS_DIR="$CERTS_DIR"
+ENV SERVER_NAME="$SERVER_NAME"
+ENV SERVER_KEY="${SERVER_KEY_DIR}/${SERVER_NAME}.key"
+ENV CLIENT_DIR="${DATA_DIR}/clients"
+ENV PATH="$SCRIPT_DIR:$PATH"
+ENV PORT="$VPN_PORT"
+ENV PROTO="$VPN_PROTO"
+ENV ENDPOINT="{{ global.hostname }}"
+
+RUN mkdir -p "${EASYRSA_PKI}" "${CONF_DIR}" "${CLIENT_DIR}" "${SCRIPT_DIR}" "${CERTS_DIR}" "${SERVER_KEY_DIR}"
+COPY server.conf "{{ openvpn_container_conf_file }}"
+COPY ./scripts "${SCRIPT_DIR}"
+
+RUN chmod -R +x "${SCRIPT_DIR}/"
+
+RUN mkdir -p /opt/easy-rsa && \
+    curl -fsSL "https://github.com/OpenVPN/easy-rsa/releases/download/v${EASYRSA_VERSION}/EasyRSA-${EASYRSA_VERSION}.tgz" -o "${TMP_EASYRSA_ARCHIVE}"  && \
+    tar -xzf "${TMP_EASYRSA_ARCHIVE}" --strip-components=1 -C "${EASYRSA_DIR}" && \
+    chmod +x "${EASYRSA_DIR}/easyrsa" && \
+    rm -f "${TMP_EASYRSA_ARCHIVE}"
+
+VOLUME ["$DATA_DIR", "$EASYRSA_PKI"]
+
+EXPOSE "${VPN_PORT}/${VPN_PROTO}"
+
+ENTRYPOINT ["/bin/bash ${SCRIPT_DIR}/start.sh"]

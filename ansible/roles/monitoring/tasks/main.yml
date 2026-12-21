@@ -192,8 +192,8 @@
       GF_SECURITY_ADMIN_USER: "{{ monitoring.dashboard_user }}"
       GF_SECURITY_ADMIN_PASSWORD: "{{ monitoring.dashboard_password }}"
       GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_SERVER_DOMAIN: "{{ global.dashboard.hostname }}"
-      GF_SERVER_ROOT_URL: "http://{{ global.dashboard.hostname }}/grafana/"
+      GF_SERVER_DOMAIN: "{{ global.hostname }}"
+      GF_SERVER_ROOT_URL: "http://{{ global.hostname }}/grafana/"
       GF_SERVER_SERVE_FROM_SUB_PATH: "true"
     volumes:
       - "{{ monitoring_grafana_data_folder }}:/var/lib/grafana"

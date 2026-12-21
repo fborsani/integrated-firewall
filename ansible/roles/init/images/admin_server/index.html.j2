@@ -245,7 +245,7 @@
                     </tr>
                     <tr>
                         <td>Proxy address</td>
-                        {{ print_conditional(global.dashboard.hostname ~ ':' ~ squid_proxy.port, squid_proxy.enabled) }}
+                        {{ print_conditional(global.hostname ~ ':' ~ squid_proxy.port, squid_proxy.enabled) }}
                     </tr>
                     <tr>
                         <td>Proxy allowed CIDR block</td>
@@ -273,7 +273,7 @@
                     </tr>
                     <tr>
                         <td>Local network DNS server address</td>
-                        {{ print_conditional(global.dashboard.hostname ~ ':53', pihole.expose_resolver) }}
+                        {{ print_conditional(global.hostname ~ ':53', pihole.expose_resolver) }}
                     </tr>
                     <tr>
                         <td>Override host resolver</td>

@@ -1,0 +1,35 @@
+port {{ openvpn.port }}
+proto {{ openvpn.proto }}
+dev tun
+
+topology subnet
+server {{openvpn.subnet}} {{openvpn.mask}}
+
+ca {{ openvpn_container_certs_folder }}/ca.crt
+cert { {openvpn_container_certs_folder }}/server.crt
+key {{ openvpn_container_server_key_folder }}/{{ openvpn_server_name }}.key
+crl-verify {{ openvpn_container_certs_folder }}/crl.pem
+tls-crypt {{ openvpn_container_certs_folder }}/ta.key
+dh {{ openvpn_container_certs_folder }}/dh.pem
+
+tls-version-min 1.2
+verify-client-cert require
+remote-cert-tls client
+
+data-ciphers AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305
+
+keepalive 10 120
+persist-key
+persist-tun
+
+user nobody
+group nogroup
+
+push "redirect-gateway def1"
+push "dhcp-option DNS {{ internal.docker.resolver_ip }}"
+
+verb 3
+explicit-exit-notify 1
+
+status /var/log/openvpn/status.log
+log-append /var/log/openvpn/openvpn.log

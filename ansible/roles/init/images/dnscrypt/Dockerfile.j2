@@ -1,7 +1,7 @@
 FROM {{ internal.images.base }}
 
 LABEL maintainer="integrated-firewall"
-LABEL description="DNSCrypt Proxy resolver"
+LABEL description="Openvpn server"
 
 RUN apk add --no-cache \
     dnscrypt-proxy \
