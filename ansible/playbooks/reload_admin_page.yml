@@ -11,10 +11,26 @@
     admin_server_image_folder: "admin_server"
 
   tasks:
+  - name: Generate image path
+    ansible.builtin.set_fact:
+      admin_server_image_path: "{{ playbook_dir }}/../roles/images/{{ admin_server_image_folder }}"
+
   - name: Rebuild admin server image
     ansible.builtin.include_role:
       name: utils
       tasks_from: build_docker_image
     vars:
       image_name: "{{ admin_server_image_folder }}"
-      image_path: "{{ playbook_dir }}/../roles/images/{{ admin_server_image_folder }}"
+      image_path: "{{ admin_server_image_path }}"
+
+  - name: Start admin server
+    community.docker.docker_container:
+      name: "{{ internal.dashboard.container_name }}"
+      image: "{{ internal.dashboard.image_name }}"
+      state: started
+      recreate: true
+      restart_policy: unless-stopped
+      networks:
+        - name: "{{ internal.docker.network_name }}"
+      ports: 
+        - "{{ global.dashboard.port}}:{{ global.dashboard.port }}"
