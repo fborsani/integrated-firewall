@@ -3,13 +3,13 @@ proto {{ openvpn.proto }}
 dev tun
 
 topology subnet
-server {{openvpn.subnet}} {{openvpn.mask}}
+server {{openvpn.network}} 255.255.255.0
 
 ca {{ openvpn_container_certs_folder }}/ca.crt
-cert { {openvpn_container_certs_folder }}/server.crt
+cert {{ openvpn_container_certs_folder }}/{{ openvpn_server_name }}.crt
 key {{ openvpn_container_server_key_folder }}/{{ openvpn_server_name }}.key
+tls-crypt {{ openvpn_container_server_key_folder }}/ta.key
 crl-verify {{ openvpn_container_certs_folder }}/crl.pem
-tls-crypt {{ openvpn_container_certs_folder }}/ta.key
 dh {{ openvpn_container_certs_folder }}/dh.pem
 
 tls-version-min 1.2
@@ -22,14 +22,14 @@ keepalive 10 120
 persist-key
 persist-tun
 
-user nobody
-group nogroup
+user {{ openvpn_svc_user_name }}
+group {{ openvpn_svc_user_name }}
 
 push "redirect-gateway def1"
 push "dhcp-option DNS {{ internal.docker.resolver_ip }}"
 
 verb 3
-explicit-exit-notify 1
+{% if openvpn.proto == 'udp' %}explicit-exit-notify 1{% endif %}
 
 status /var/log/openvpn/status.log
 log-append /var/log/openvpn/openvpn.log

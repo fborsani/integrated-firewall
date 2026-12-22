@@ -5,18 +5,24 @@ LABEL description="Openvpn server with certificate generation"
 
 ARG EASYRSA_VERSION="{{ openvpn_easyrsa_version }}"
 ARG EASYRSA_DIR="{{ openvpn_container_easyrsa_work_dir }}"
-ARG EASYRSA_PKI="{{ openvpn_container_easyrsa_work_dir }}/pki"
+ARG EASYRSA_PKI="{{ openvpn_container_pki_folder }}"
 ARG TMP_EASYRSA_ARCHIVE="/tmp/easyrsa.tgz"
 ARG CONF_DIR="{{ openvpn_container_config_folder }}"
-ARG DATA_DIR="{{ openvpn_container_volume_folder }}"
+ARG CONF_FILE_PATH="{{ openvpn_container_config_folder }}/{{ openvpn_container_conf_file_name }}"
+ARG DATA_DIR="{{ openvpn_container_data_folder }}"
 ARG CERTS_DIR="{{ openvpn_container_certs_folder }}"
 ARG SCRIPT_DIR="{{ openvpn_container_scripts_folder }}"
 ARG VPN_PORT="{{ openvpn.port }}"
 ARG VPN_PROTO="{{ openvpn.proto }}"
 ARG SERVER_NAME="{{ openvpn_server_name }}"
 ARG SERVER_KEY_DIR="{{ openvpn_container_server_key_folder }}"
+ARG VPN_USER_NAME="{{ openvpn_svc_user_name }}"
+ARG VPN_USER_UID="{{ openvpn_svc_user_uid }}"
+ARG HOSTNAME="{{ global.hostname }}"
+ARG SUBNET="{{ openvpn.network }}/24"
 
 RUN apk add --no-cache \
+    ca-certificates \
     openvpn \
     openssl \
     iptables \
@@ -27,30 +33,48 @@ RUN apk add --no-cache \
 
 ENV EASYRSA="${EASYRSA_DIR}/easyrsa"
 ENV EASYRSA_PKI="${EASYRSA_PKI}"
-ENV SERVER_CONF="{{ openvpn_container_conf_file }}"
+ENV SERVER_CONF="$CONF_FILE_PATH"
 ENV CERTS_DIR="$CERTS_DIR"
 ENV SERVER_NAME="$SERVER_NAME"
-ENV SERVER_KEY="${SERVER_KEY_DIR}/${SERVER_NAME}.key"
+ENV SERVER_KEY_DIR="$SERVER_KEY_DIR"
 ENV CLIENT_DIR="${DATA_DIR}/clients"
-ENV PATH="$SCRIPT_DIR:$PATH"
+ENV PATH="${SCRIPT_DIR}:${PATH}"
 ENV PORT="$VPN_PORT"
 ENV PROTO="$VPN_PROTO"
-ENV ENDPOINT="{{ global.hostname }}"
+ENV ENDPOINT="$HOSTNAME"
+ENV SUBNET="$SUBNET"
+ENV VPN_USER_UID="$VPN_USER_UID"
+ENV VPN_USER_NAME="$VPN_USER_NAME"
 
-RUN mkdir -p "${EASYRSA_PKI}" "${CONF_DIR}" "${CLIENT_DIR}" "${SCRIPT_DIR}" "${CERTS_DIR}" "${SERVER_KEY_DIR}"
-COPY server.conf "{{ openvpn_container_conf_file }}"
-COPY ./scripts "${SCRIPT_DIR}"
+RUN if ! getent group "${VPN_USER_NAME}" >/dev/null 2>&1; then \
+        addgroup -S -g "${VPN_USER_UID}" "${VPN_USER_NAME}"; \
+    fi && \
+    if ! id "${VPN_USER_NAME}" >/dev/null 2>&1; then \
+        adduser -S -D -H -u "${VPN_USER_UID}" -G "${VPN_USER_NAME}" "${VPN_USER_NAME}"; \
+    fi
 
-RUN chmod -R +x "${SCRIPT_DIR}/"
+RUN mkdir -p "$EASYRSA_PKI" "$CONF_DIR" "$SCRIPT_DIR" "$CERTS_DIR" "$SERVER_KEY_DIR"
+COPY server.conf "$CONF_FILE_PATH"
+COPY ./scripts "$SCRIPT_DIR"
 
-RUN mkdir -p /opt/easy-rsa && \
-    curl -fsSL "https://github.com/OpenVPN/easy-rsa/releases/download/v${EASYRSA_VERSION}/EasyRSA-${EASYRSA_VERSION}.tgz" -o "${TMP_EASYRSA_ARCHIVE}"  && \
-    tar -xzf "${TMP_EASYRSA_ARCHIVE}" --strip-components=1 -C "${EASYRSA_DIR}" && \
-    chmod +x "${EASYRSA_DIR}/easyrsa" && \
-    rm -f "${TMP_EASYRSA_ARCHIVE}"
+RUN mkdir -p "$EASYRSA_DIR" && \
+    curl -fsSL "https://github.com/OpenVPN/easy-rsa/releases/download/v${EASYRSA_VERSION}/EasyRSA-${EASYRSA_VERSION}.tgz" -o "$TMP_EASYRSA_ARCHIVE"  && \
+    tar -xzf "$TMP_EASYRSA_ARCHIVE" --strip-components=1 -C "$EASYRSA_DIR" && \
+    chmod +x "$EASYRSA" && \
+    rm -f "$TMP_EASYRSA_ARCHIVE"
 
-VOLUME ["$DATA_DIR", "$EASYRSA_PKI"]
+RUN find "$SCRIPT_DIR" -type f -name "*.sh" -exec chmod 750 {} \; && \
+    chmod 750 "$CERTS_DIR" "$EASYRSA_DIR" "$CONF_DIR" && \
+    chmod 700 "$EASYRSA_PKI" && \
+    chown "root:${VPN_USER_UID}" "$CERTS_DIR" && \
+    chown root:root "$EASYRSA_PKI" && \
+    chown -R "${VPN_USER_UID}:${VPN_USER_UID}" "$CONF_DIR" && \
+    chown -R root:root "$EASYRSA_DIR"
+
+RUN mkdir -p /var/log/openvpn && chown "${VPN_USER_UID}:${VPN_USER_UID}" /var/log/openvpn
+
+VOLUME ["{{ openvpn_container_data_folder }}", "{{ openvpn_container_pki_folder }}", "{{ openvpn_container_server_key_folder }}"]
 
 EXPOSE "${VPN_PORT}/${VPN_PROTO}"
 
-ENTRYPOINT ["/bin/bash ${SCRIPT_DIR}/start.sh"]
+ENTRYPOINT ["/bin/bash", "{{ openvpn_container_scripts_folder }}/start.sh"]

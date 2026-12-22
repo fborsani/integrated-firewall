@@ -15,50 +15,9 @@ if [ -f "$OUTPUT" ]; then
     exit 1
 fi
 
-echo "Generating certificate for ${CLIENT}..."
+echo "[*] Generating certificate for ${CLIENT}..."
 
-"$EASYRSA" --batch gen-req "$CLIENT" nopass
-"$EASYRSA" --batch sign-req client "$CLIENT"
+"$EASYRSA" build-client-full "$CLIENT" nopass
+cp "$EASYRSA_PKI/issued/$CLIENT.crt" "${CLIENT_DIR}/${CLIENT}.crt"
 
-
-{
-    cat <<EOF
-client
-dev tun
-proto ${PROTO}
-remote ${ENDPOINT} ${PORT}
-
-resolv-retry infinite
-nobind
-persist-key
-persist-tun
-
-remote-cert-tls server
-verify-x509-name server name
-
-data-ciphers AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305
-verb 3
-
-<ca>
-EOF
-
-    cat /data/pki/ca.crt
-
-    echo "</ca>"
-    echo "<cert>"
-    cat "/data/pki/issued/${CLIENT}.crt"
-    echo "</cert>"
-    echo "<key>"
-    cat "/data/pki/private/${CLIENT}.key"
-    echo "</key>"
-    echo "<tls-crypt>"
-
-    cat "$CERTS_DIR/pfs.key"
-
-    echo "</tls-crypt>"
-} > "$OUTPUT"
-
-chmod 600 "$OUTPUT"
-
-echo "Client configuration created:"
-echo "$OUTPUT"
+echo "[+] Done"
