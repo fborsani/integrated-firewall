@@ -28,6 +28,11 @@ echo "[*] Verifying certificates..."
 if [ ! -f "$CERTS_DIR/ca.crt" ]; then
     echo "[*] Initializing PKI..."
 
+    TEMP_PKI="$(mktemp -d)"
+    ORIGINAL_PKI="$EASYRSA_PKI"
+    export EASYRSA_PKI="$TEMP_PKI/pki"
+    echo "[+] Created temp folder $EASYRSA_PKI"
+
     "$EASYRSA" init-pki
     "$EASYRSA" --batch build-ca nopass
     "$EASYRSA" --batch gen-req "$SERVER_NAME" nopass
@@ -40,6 +45,12 @@ if [ ! -f "$CERTS_DIR/ca.crt" ]; then
     install -m 644 -o root -g "${VPN_USER_UID}" "$EASYRSA_PKI/crl.pem" "$CERTS_DIR/crl.pem"
     install -m 644 -o root -g "${VPN_USER_UID}" "$EASYRSA_PKI/dh.pem" "$CERTS_DIR/dh.pem"
     install -m 600 -o "${VPN_USER_UID}" -g "${VPN_USER_UID}" "$EASYRSA_PKI/private/${SERVER_NAME}.key" "$SERVER_KEY_DIR/${SERVER_NAME}.key"
+
+    export EASYRSA_PKI="$ORIGINAL_PKI"
+    rm -rf "$EASYRSA_PKI/*"
+    cp -a "$TEMP_PKI/pki/." "$EASYRSA_PKI"
+    echo "[+] Certificates moved to permanent folder $EASYRSA_PKI"
+    rm -rf "$TEMP_PKI"
 
     TLS_KEY="$SERVER_KEY_DIR/ta.key"
 
