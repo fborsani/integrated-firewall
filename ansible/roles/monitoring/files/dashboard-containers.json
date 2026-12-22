@@ -5,8 +5,8 @@
     "name": "ifw-container-mon1",
     "namespace": "default",
     "uid": "99eadcf1-d8a6-4e5b-82f4-c32c1c725bda",
-    "resourceVersion": "1795989175164994",
-    "generation": 1,
+    "resourceVersion": "1797195314795994",
+    "generation": 2,
     "creationTimestamp": "2026-11-29T21:52:55Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "1459867668189184"
@@ -16,10 +16,11 @@
       "grafana.app/folder": "eg53ro53ehrlsc",
       "grafana.app/managedBy": "classic-file-provisioning",
       "grafana.app/managerId": "Firewall",
-      "grafana.app/sourceChecksum": "431cb2ee725a7ba8839c1f96d7ebfe8f",
+      "grafana.app/sourceChecksum": "b9827ee601aa53b2ff9e24e86efe138e",
       "grafana.app/sourcePath": "/dashboards/dashboard-containers.json",
-      "grafana.app/sourceTimestamp": "1795989164000",
+      "grafana.app/sourceTimestamp": "1797195307000",
       "grafana.app/updatedBy": "access-policy:service",
+      "grafana.app/updatedTimestamp": "2026-12-13T20:55:14Z",
       "grafana.app/folderTitle": "Firewall",
       "grafana.app/folderUrl": "/grafana/dashboards/f/eg53ro53ehrlsc/firewall"
     }
@@ -164,8 +165,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "editorMode": "builder",
-                        "expr": "csm_uptime_seconds",
+                        "editorMode": "code",
+                        "expr": "max by (container) (csm_uptime_seconds)",
                         "legendFormat": "{{container}}",
                         "range": true
                       },
@@ -795,8 +796,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "editorMode": "builder",
-                        "expr": "csm_status",
+                        "editorMode": "code",
+                        "expr": "max by (container) (csm_status)",
                         "legendFormat": "{{container}}",
                         "range": true
                       },
