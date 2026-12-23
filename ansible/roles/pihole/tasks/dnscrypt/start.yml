@@ -26,9 +26,6 @@
         ipv4_address: "{{ dnscrypt_resolver_ip }}"
     volumes:
       - "{{ dnscrypt_conf_file }}:/etc/dnscrypt-proxy/dnscrypt-proxy.toml:ro"
-    published_ports:
-      - "{{ internal.services.dnscrypt.service_port }}:{{ internal.services.dnscrypt.service_port }}/tcp"
-      - "{{ internal.services.dnscrypt.service_port }}:{{ internal.services.dnscrypt.service_port }}/udp"
     healthcheck:
       test:
         - CMD-SHELL

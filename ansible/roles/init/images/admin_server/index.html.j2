@@ -277,7 +277,7 @@
                     </tr>
                     <tr>
                         <td>Override host resolver</td>
-                        {{ bool_render(pihole.forward_localhost_traffic) }}
+                        {{ bool_render(global.force_internal_dns) }}
                     </tr>
                     <tr>
                         <td>Internal resolver address</td>

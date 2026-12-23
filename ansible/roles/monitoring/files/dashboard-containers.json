@@ -5,8 +5,8 @@
     "name": "ifw-container-mon1",
     "namespace": "default",
     "uid": "99eadcf1-d8a6-4e5b-82f4-c32c1c725bda",
-    "resourceVersion": "1797195314795994",
-    "generation": 2,
+    "resourceVersion": "1798061095490983",
+    "generation": 3,
     "creationTimestamp": "2026-11-29T21:52:55Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "1459867668189184"
@@ -16,11 +16,11 @@
       "grafana.app/folder": "eg53ro53ehrlsc",
       "grafana.app/managedBy": "classic-file-provisioning",
       "grafana.app/managerId": "Firewall",
-      "grafana.app/sourceChecksum": "b9827ee601aa53b2ff9e24e86efe138e",
+      "grafana.app/sourceChecksum": "2053d18574b9aac068b85246b4f2167b",
       "grafana.app/sourcePath": "/dashboards/dashboard-containers.json",
-      "grafana.app/sourceTimestamp": "1797195307000",
+      "grafana.app/sourceTimestamp": "1798061088000",
       "grafana.app/updatedBy": "access-policy:service",
-      "grafana.app/updatedTimestamp": "2026-12-13T20:55:14Z",
+      "grafana.app/updatedTimestamp": "2026-12-23T21:24:55Z",
       "grafana.app/folderTitle": "Firewall",
       "grafana.app/folderUrl": "/grafana/dashboards/f/eg53ro53ehrlsc/firewall"
     }
@@ -109,7 +109,7 @@
               },
               "options": {
                 "calculate": false,
-                "cellGap": 2,
+                "cellGap": 1,
                 "color": {
                   "exponent": 0.5,
                   "fill": "green",
@@ -638,7 +638,7 @@
               },
               "options": {
                 "calculate": false,
-                "cellGap": 2,
+                "cellGap": 1,
                 "cellValues": {
                   "decimals": 1,
                   "unit": "percent"
@@ -740,7 +740,7 @@
               },
               "options": {
                 "calculate": false,
-                "cellGap": 2,
+                "cellGap": 1,
                 "color": {
                   "exponent": 0.5,
                   "fill": "green",
