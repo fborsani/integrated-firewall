@@ -25,8 +25,6 @@ It combines several independent services into a unified architecture:
 - **Monitoring:** Prometheus and Grafana for monitoring containers and the host system.
 - **Automation:** Ansible playbooks and roles for installing, configuring, and managing all components.
 
----
-
 ## Architecture
 
 ![Network architecture](docs/architecture.png)
@@ -141,11 +139,13 @@ The configuration is located in `ansible/vars/main.yaml`. You can edit the file 
 To run the installation, execute the following command from the repository root:
 
 ```bash
+cd ansible
 ansible-playbook ansible/site.yml
 ```
 
 To run the playbook while referencing an external configuration file:
 
 ```bash
+cd ansible
 ansible-playbook ansible/site.yml -e "@<vars-file-path>.yml"
 ```

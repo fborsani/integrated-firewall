@@ -1,3 +1,4 @@
+---
 - name: Reload admin page
   hosts: localhost
   connection: local

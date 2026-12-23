@@ -1,3 +1,4 @@
+---
 - name: Nftables - reload blocklists
   hosts: localhost
   connection: local

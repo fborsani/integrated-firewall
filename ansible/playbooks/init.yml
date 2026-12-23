@@ -1,3 +1,4 @@
+---
 - name: Initial setup for integrated firewall
   hosts: localhost
   connection: local

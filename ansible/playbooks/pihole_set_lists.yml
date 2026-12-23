@@ -1,3 +1,4 @@
+---
 - name: Pihole - reload blocklists
   hosts: localhost
   connection: local

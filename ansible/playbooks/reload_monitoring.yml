@@ -1,0 +1,12 @@
+---
+- name: Reload Grafana and Prometheus
+  hosts: localhost
+  connection: local
+  become: true
+
+  vars_files:
+    - ../vars/main.yml
+    - ../vars/internal.yml
+
+  roles:
+    - monitoring
