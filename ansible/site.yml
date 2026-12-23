@@ -10,7 +10,8 @@
   roles:
     - init
     - pihole
-    - tailscale
     - squid_proxy
+    - tailscale
+    - openvpn
     - nftables
     - monitoring

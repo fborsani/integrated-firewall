@@ -1,0 +1,5 @@
+- name: Stop Openvpn container
+  community.docker.docker_container:
+    name: "{{ openvpn_container_name }}"
+    state: stopped
+    restart_policy: unless-stopped
